@@ -21,7 +21,7 @@ _Minst tre. En rad per ändring, mätt direkt efter den. "Siffran" är den ni vi
 | #   | Vad vi ändrade | Siffran vi ville flytta | Före | Efter | PR  |
 | --- | -------------- | ----------------------- | ---- | ----- | --- |
 | 1   | gzip i nginx (`client/nginx.conf.template`): JS, CSS, JSON och SVG komprimeras, även proxade `/graphql`-svar | JavaScript / totalvikt per sida (startsidan) | 144 kB / 158 kB | 58 kB / 73 kB (−60 % / −54 %) | #214 |
-| 2   |                |                         |      |       |     |
+| 2   | Lazy routes (`client/src/router/index.ts`): alla vyer utom `GuidesView` laddas med `() => import()`, en chunk per vy | JavaScript per sida (efter gzip) | 58 / 58 / 58 kB | 59 / 60 / 60 kB (+1–2 kB) | #215 |
 | 3   |                |                         |      |       |     |
 
 ## Efter

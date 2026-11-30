@@ -1,11 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
+// M10: GuidesView är startsidan och har LCP-elementet, så den laddas direkt.
+// Övriga vyer är lazy: varje vy blir en egen chunk som hämtas först när någon går dit.
 import GuidesView from "../views/GuidesView.vue";
-import GuideDetailView from "../views/GuideDetailView.vue";
-import ToursView from "../views/ToursView.vue";
-import TourDetailView from "../views/TourDetailView.vue";
-import LoginView from "../views/LoginView.vue";
-import ProfileView from "../views/ProfileView.vue";
-import PhotoUploadView from "../views/PhotoUploadView.vue";
 import { useAuthStore } from "../stores/auth";
 
 const router = createRouter({
@@ -18,7 +14,7 @@ const router = createRouter({
     {
       path: "/login",
       name: "login",
-      component: LoginView,
+      component: () => import("../views/LoginView.vue"),
     },
     {
       path: "/guides",
@@ -29,30 +25,30 @@ const router = createRouter({
       path: "/guide/:slug",
       name: "guide",
       props: true,
-      component: GuideDetailView,
+      component: () => import("../views/GuideDetailView.vue"),
     },
     {
       path: "/tours",
       name: "tours",
-      component: ToursView,
+      component: () => import("../views/ToursView.vue"),
     },
     {
       path: "/tour/:id",
       name: "tour",
       props: true,
-      component: TourDetailView,
+      component: () => import("../views/TourDetailView.vue"),
     },
     {
       path: "/tour/:id/upload",
       name: "upload",
       props: true,
-      component: PhotoUploadView,
+      component: () => import("../views/PhotoUploadView.vue"),
       meta: { requiresAuth: true },
     },
     {
       path: "/profile",
       name: "profile",
-      component: ProfileView,
+      component: () => import("../views/ProfileView.vue"),
       meta: { requiresAuth: true },
     },
   ],
