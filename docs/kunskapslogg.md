@@ -370,7 +370,13 @@ Nej.
 
 Fullstack 6:
 
+Largest Contentful Paint mäter hur lång tid det tar till det att det största synliga elementet har ritats och därmed när sidan känns färdigladdad. En bild som inte komprimerats kan ge ett högt värde, även mycket Javascript kan ge hög LCP. Cumulative Layout Shift är ett tal som mäter hur mycket sidan "hoppar" medan den laddar. En bild utan angivna mått kan få texter att flytta sig när den dyker upp. Man mäter före- och eftervärde för dessa för att veta när ett värde ändrats och vilka åtgärder som gav resultat.
+
+Client Side Rendering bygger sidan/HTML i browsern med Javascript efter att sidan börjat laddas första gången, Server Side Rendering bygger en sida på servern för varje anrop, Static Site Generation bygger en statisk HTML-sida i förväg.
+
 Fullstack 7:
+
+En Vue-app håller när den växer om den delas per vy/domän (guides, tours, auth) i stället för per filtyp, med tydliga gränser så att delarna kan ändras var för sig. Det som flera delar använder läggs på ett delat ställe. Lazy routes gör varje vy till en egen chunk, så gränserna syns i bygglistan som flera filer med tydliga storlekar, i stället för en enda stor bundlefil.
 
 ### Var det syns i mitt arbete
 
@@ -379,6 +385,8 @@ Fullstack 6:
 Fullstack 7:
 
 ### Kvar att förstå
+
+Hur mappsystemet i Utpost skulle se ut om vi övergick helt till Nuxt
 
 ### Siktar på VG
 
