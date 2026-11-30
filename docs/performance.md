@@ -6,19 +6,13 @@ _Skrivs i M10. Siffrorna kommer ur `npm run perf`: Lighthouse mot den körande a
 
 _Klistra in tabellen från `npm run perf -- --fore`, körd innan ni ändrade något. Filen `perf-fore.json` committas._
 
-| Sida       | LCP | CLS | JavaScript | Bilder | Totalt |
-| ---------- | --- | --- | ---------- | ------ | ------ |
-| Startsidan |     |     |            |        |        |
-| En guide   |     |     |            |        |        |
-| En tur     |     |     |            |        |        |
-
 | Sida       | LCP   | CLS | JavaScript | Bilder | Totalt |
 | ---------- | ----- | --- | ---------- | ------ | ------ |
 | Startsidan | 0,8 s | 0   | 144 kB     | 0 kB   | 158 kB |
 | En guide   | 2 s   | 0   | 144 kB     | 0 kB   | 152 kB |
 | En tur     | 2 s   | 0   | 144 kB     | 0 kB   | 155 kB |
 
-**Vad som är LCP-elementet på startsidan:** _(DevTools → Performance → Local metrics)_
+**Vad som är LCP-elementet på startsidan:** rubriken `<h1>` i guidelistan (`/` skickar vidare till `/guides`). Ingen bild: startsidan har inga bilder alls, så LCP väntar på JavaScriptet och GraphQL-svaret (#203).
 
 ## Optimeringarna
 
@@ -37,6 +31,19 @@ _Tabellen från den sista `npm run perf`, med procenten mot före-värdet._
 ## Budgeten
 
 _Vad som står i `lighthouserc.json` under `assert`, i ord: vilka gränser, och varför just de. Vilka är `error` (stoppar en merge) och vilka är `warn`? Länk till en pipelinekörning där budgeten sa nej._
+
+Gränserna gäller varje mätt sida, så den tyngsta sidan sätter dem. Vikterna är byte över nätet.
+
+| Gräns | Värde | Nivå | Varför |
+| ----- | ----- | ---- | ------ |
+| Totalvikt (`total-byte-weight`) | 170 000 byte | `error` | Strax över tyngsta sidan i före-mätningen (startsidan, 162 214 byte). Vikten är densamma i varje körning, så över gränsen betyder att någon lagt till något |
+| JavaScript (`resource-summary:script:size`) | 155 000 byte | `error` | Strax över vår enda bundle (147 406 byte, samma på alla sidor) |
+| CLS | 0,1 | `error` | Ett hopp på sidan syns för alla. Vi ligger på 0 |
+| LCP | 2 500 ms | `warn` | Tiden beror på vilken maskin jobbet får, så den varnar bara |
+
+Labbets gränser (300 kB totalt, 150 kB JS) hade vår app klarat, JavaScriptet med bara 2,6 kB marginal. För att se budgeten säga nej satte vi först gränserna under vår nivå (140 000 och 130 000 byte): [den röda körningen](https://github.com/DaniilGurski/utpost/actions/runs/46014790803/job/140559044705), där steget Budgeten var rött med t.ex. `total-byte-weight` expected `<=140000`, found `162214` på startsidan.
+
+Gränserna ovan är satta efter före-värdet. Efter optimeringarna sänks de till strax över där vi står då.
 
 ## Det vi lät vara
 
