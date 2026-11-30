@@ -159,10 +159,11 @@ jobs:
       - name: Bygg imagerna och starta appen (compose)
         run: docker compose up -d --build --wait
 
+      # Vår compose seedar inte vid start (mallens gör det). Utan seed har API:et inga guider att mäta.
       - name: Seeda databasen
         run: docker compose exec -T api node src/db/seed.js
 
-      # Skriptet väntar själv tills API:et har seedat och svarar. Det behöver inga node_modules:
+      # Skriptet väntar själv tills API:et svarar på /api/health. Det behöver inga node_modules:
       # Lighthouse CI hämtas med npx, och Chrome finns redan på runnern.
       - name: Mät – Lighthouse mot startsidan, en guide och en tur
         run: npm run perf -- --runs 3
