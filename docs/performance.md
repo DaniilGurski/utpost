@@ -20,7 +20,7 @@ _Minst tre. En rad per ändring, mätt direkt efter den. "Siffran" är den ni vi
 
 | #   | Vad vi ändrade | Siffran vi ville flytta | Före | Efter | PR  |
 | --- | -------------- | ----------------------- | ---- | ----- | --- |
-| 1   |                |                         |      |       |     |
+| 1   | gzip i nginx (`client/nginx.conf.template`): JS, CSS, JSON och SVG komprimeras, även proxade `/graphql`-svar | JavaScript / totalvikt per sida (startsidan) | 144 kB / 158 kB | 58 kB / 73 kB (−60 % / −54 %) | #214 |
 | 2   |                |                         |      |       |     |
 | 3   |                |                         |      |       |     |
 

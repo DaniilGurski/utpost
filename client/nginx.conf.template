@@ -11,6 +11,16 @@ server {
   root /usr/share/nginx/html;
   server_tokens off;   # M8: nginx skriver inte ut sin version i svaren (A02)
 
+  # M10: komprimera texten innan den går ut på nätet. Gäller alla location nedan –
+  # bundlen i /assets/ och JSON-svaren från /graphql. Bilder är redan komprimerade och står inte med.
+  # gzip_proxied any: utan den komprimerar nginx inte svar som kommer från API:et.
+  # text/html komprimeras alltid när gzip är på och ska inte stå i listan.
+  gzip on;
+  gzip_types text/css application/javascript text/javascript application/json image/svg+xml;
+  gzip_min_length 1024;   # små svar blir knappt mindre, men kostar ändå CPU
+  gzip_proxied any;
+  gzip_vary on;           # Vary: Accept-Encoding, så en cache inte ger okomprimerat till fel klient
+
   # Vue Router sköter adresserna i browsern. /guider/kebnekaise finns inte som fil –
   # hittas ingen fil skickas index.html, och routern tar det därifrån.
   location / {
