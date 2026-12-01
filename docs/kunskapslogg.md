@@ -382,11 +382,15 @@ En Vue-app håller när den växer om den delas per vy/domän (guides, tours, au
 
 Fullstack 6:
 
+docs/performance.md, docs/decisions/rendering.md
+
 Fullstack 7:
+
+client/src/router/index.ts (lazy routes), client/vite.config.js (vendor-chunk)
 
 ### Kvar att förstå
 
-Hur mappsystemet i Utpost skulle se ut om vi övergick helt till Nuxt
+Hur mappsystemet i Utpost skulle se ut om vi övergick helt till Nuxt, hur pipelinen skulle förändras om vi övergick till SSR eller SSG.
 
 ### Siktar på VG
 
