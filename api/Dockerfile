@@ -3,6 +3,10 @@ FROM node:22-alpine
 
 WORKDIR /app
 
+# #219 (Trivy): basimagen släpar efter Alpines säkerhetsfixar (t.ex. OpenSSL, CVE-2026-124709).
+# apk upgrade tar in de fixade paketen vid varje bygge, i stället för att vänta på en ny node:22-alpine.
+RUN apk upgrade --no-cache
+
 # Package files first so the dependency layer is cached
 COPY package.json package-lock.json ./
 COPY api/package.json api/
