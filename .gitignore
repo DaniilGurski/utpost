@@ -4,3 +4,8 @@ dist
 uploads
 TODO.md
 .lighthouseci
+
+# ai review
+diff.patch
+review.md
+logg.txt
