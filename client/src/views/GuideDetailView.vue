@@ -4,6 +4,7 @@ import { useQuery } from "@urql/vue";
 import NoticeList from "../components/NoticeList.vue";
 import RichText from "../components/RichText.vue";
 import { graphql } from "../gql";
+import { walkingMinutes, formatDuration } from "../lib/duration";
 
 const props = defineProps<{ slug: string }>();
 
@@ -61,7 +62,10 @@ const guide = computed(() => data.value?.guide ?? null);
 
   <div v-else>
     <h1>{{ guide.title }}</h1>
-    <p>{{ guide.region }} · {{ guide.difficulty }} · {{ guide.lengthKm }} km</p>
+    <p>
+      {{ guide.region }} · {{ guide.difficulty }} · {{ guide.lengthKm }} km · ca
+      {{ formatDuration(walkingMinutes(guide.lengthKm, guide.difficulty)) }}
+    </p>
     <NoticeList :notices="guide.notices" />
     <!-- #199: texten kommer ur CMS:et som block, inte HTML. null = saknas eller CMS:et nere -->
     <RichText v-if="guide.body" :blocks="guide.body" />
