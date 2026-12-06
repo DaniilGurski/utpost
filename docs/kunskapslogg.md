@@ -7,7 +7,7 @@ Cloud, CI/CD och arbetsmetodik + Avancerad fullstackutveckling, v. 38–51 2026
 | Kursmål      | Post i vecka | Var det syns i mitt arbete                                  | Siktar på VG |
 | ------------ | ------------ | ----------------------------------------------------------- | ------------ |
 | Fullstack 4  | 38           | GuideCard.vue GuidesView.vue                                | –            |
-| Fullstack 5  | 39           |                                                             | –            |
+| Fullstack 5  | 39           | client/src/router/index.ts client/src/views/GuidesView.vue  | –            |
 | Cloud 3      | 39           | PR#34:.github/workflows/ci.yml client/src/sanity.test.js    |
 | Fullstack 3  | 40           | labb 2/10 se nedan                                          | –            |
 | Cloud 5      | 40           | labb 2/10 se nedan                                          |
@@ -54,14 +54,16 @@ Nej.
 
 ### Vad jag förstått
 
-Fullstack 5: Fokus för mig låg helt på Cloud/CI denna vecka gällande teamrepot. routing och state management i valt ramverk samt ekosystemet
+Fullstack 5:
+
+Vue Router byggdes ut med tre routes: /guides, /tours och /tour/:id. På den sista används id som parameter i sökvägen och skickas till vyn som prop, så att tursidan kan hämta rätt tur. State hanterade vi lokalt i komponenterna med ref och computed, till exempel sökfiltret i GuidesView som räknas om medan man skriver.
 
 Cloud 3: Sätta upp en yaml-fil för CI workflow med korrekt indentering och syntax. Den triggas av en PR/push och körs i ordning på tom maskin. Lärde mig att en required status check måste matcha jobbnamnet exakt i rulesetet.
 Pipelinen failade första gången ("No test files found") — löste genom ett enkelt fristående test under client.
 
 ### Var det syns i mitt arbete
 
-Fullstack 5:
+Fullstack 5: client/src/router/index.ts client/src/views/GuidesView.vue
 
 Cloud 3: .github/workflows/ci.yml, client/src/sanity.test.js
 
