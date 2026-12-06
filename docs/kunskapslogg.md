@@ -17,10 +17,10 @@ Cloud, CI/CD och arbetsmetodik + Avancerad fullstackutveckling, v. 38–51 2026
 | Fullstack 2  | 42           | PR #98 schema.js och PR#112 ToursView.vue ToursView.test.ts |
 | Cloud 1      | 44           | PR#150 .github/workflows/ci.yml                             | –            |
 | Cloud 2      | 45           | PR#184 docs/decisions/serverless.md                         | –            |
-| Fullstack 8  | 46           |                                                             | –            |
-| Fullstack 9  | 47           |                                                             | –            |
-| Fullstack 6  | 48           |                                                             | –            |
-| Fullstack 7  | 48           |                                                             | –            |
+| Fullstack 8  | 46           | docs/security.md –                                          |
+| Fullstack 9  | 47           | api/src/routes/cms.js api/src/cms/contentful.js             | –            |
+| Fullstack 6  | 48           | docs/performance.md docs/decisions/rendering.md             | –            |
+| Fullstack 7  | 48           | client/src/router/index.ts client/vite.config.js            | –            |
 | Fullstack 19 | 49           |                                                             | –            |
 
 ---
@@ -54,7 +54,7 @@ Nej.
 
 ### Vad jag förstått
 
-Fullstack 5: Fokus för mig låg helt på Cloud/CI denna vecka gällande teamrepot.
+Fullstack 5: Fokus för mig låg helt på Cloud/CI denna vecka gällande teamrepot. routing och state management i valt ramverk samt ekosystemet
 
 Cloud 3: Sätta upp en yaml-fil för CI workflow med korrekt indentering och syntax. Den triggas av en PR/push och körs i ordning på tom maskin. Lärde mig att en required status check måste matcha jobbnamnet exakt i rulesetet.
 Pipelinen failade första gången ("No test files found") — löste genom ett enkelt fristående test under client.
