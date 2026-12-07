@@ -279,14 +279,9 @@ async function onSubmit() {
       <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
 
       <div class="actions">
-        <button
-          type="button"
-          class="secondary"
-          :disabled="submitting"
-          @click="router.back()"
-        >
-          Avbryt
-        </button>
+        <!-- Inte router.back(): efter inloggningen är föregående sida /login,
+             och kommer man via en länk utifrån lämnar back() Utpost -->
+        <RouterLink :to="{ name: 'tours' }">Avbryt</RouterLink>
         <button type="submit" :disabled="submitting">
           {{ submitting ? "Sparar…" : "Spara tur" }}
         </button>
