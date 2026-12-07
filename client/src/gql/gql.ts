@@ -16,6 +16,8 @@ import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-
 type Documents = {
   "\n    query GuideDetails($slug: String!) {\n      guide(slug: $slug) {\n        title\n        region\n        difficulty\n        lengthKm\n        body {\n          type\n          runs {\n            text\n            bold\n            italic\n            href\n          }\n          items {\n            text\n            bold\n            italic\n            href\n          }\n        }\n        notices {\n          id\n          title\n          level\n          status\n          guideSlug\n          body {\n            runs {\n              text\n              bold\n              italic\n              href\n            }\n          }\n        }\n      }\n    }\n  ": typeof types.GuideDetailsDocument;
   "\n    query GuidesPage($preview: Boolean!) {\n      guides {\n        id\n        slug\n        title\n        region\n        difficulty\n        lengthKm\n        excerpt\n      }\n      notices(preview: $preview) {\n        id\n        title\n        level\n        status\n        guideSlug\n        body {\n          runs {\n            text\n            bold\n            italic\n            href\n          }\n        }\n      }\n    }\n  ": typeof types.GuidesPageDocument;
+  "\n    query GuidesForNewTour {\n      guides {\n        id\n        title\n        region\n        lengthKm\n        published\n      }\n    }\n  ": typeof types.GuidesForNewTourDocument;
+  "\n    mutation CreateTour($tour: CreateTourInput!) {\n      createTour(tour: $tour) {\n        id\n      }\n    }\n  ": typeof types.CreateTourDocument;
   "\n    query MinaTurer {\n      tours(limit: 200) {\n        id\n        title\n        user {\n          id\n        }\n      }\n    }\n  ": typeof types.MinaTurerDocument;
   "\n    query TourDetails($id: ID!) {\n      tour(id: $id) {\n        title\n        distanceM\n        notes\n        logs {\n          recordedAt\n          elevationM\n          heartRate\n        }\n      }\n    }\n  ": typeof types.TourDetailsDocument;
   "\n    query Turer {\n      tours(limit: 50) {\n        id\n        title\n        distanceM\n        user {\n          displayName\n        }\n        guide {\n          title\n        }\n        photos {\n          id\n        }\n      }\n    }\n  ": typeof types.TurerDocument;
@@ -25,6 +27,10 @@ const documents: Documents = {
     types.GuideDetailsDocument,
   "\n    query GuidesPage($preview: Boolean!) {\n      guides {\n        id\n        slug\n        title\n        region\n        difficulty\n        lengthKm\n        excerpt\n      }\n      notices(preview: $preview) {\n        id\n        title\n        level\n        status\n        guideSlug\n        body {\n          runs {\n            text\n            bold\n            italic\n            href\n          }\n        }\n      }\n    }\n  ":
     types.GuidesPageDocument,
+  "\n    query GuidesForNewTour {\n      guides {\n        id\n        title\n        region\n        lengthKm\n        published\n      }\n    }\n  ":
+    types.GuidesForNewTourDocument,
+  "\n    mutation CreateTour($tour: CreateTourInput!) {\n      createTour(tour: $tour) {\n        id\n      }\n    }\n  ":
+    types.CreateTourDocument,
   "\n    query MinaTurer {\n      tours(limit: 200) {\n        id\n        title\n        user {\n          id\n        }\n      }\n    }\n  ":
     types.MinaTurerDocument,
   "\n    query TourDetails($id: ID!) {\n      tour(id: $id) {\n        title\n        distanceM\n        notes\n        logs {\n          recordedAt\n          elevationM\n          heartRate\n        }\n      }\n    }\n  ":
@@ -59,6 +65,18 @@ export function graphql(
 export function graphql(
   source: "\n    query GuidesPage($preview: Boolean!) {\n      guides {\n        id\n        slug\n        title\n        region\n        difficulty\n        lengthKm\n        excerpt\n      }\n      notices(preview: $preview) {\n        id\n        title\n        level\n        status\n        guideSlug\n        body {\n          runs {\n            text\n            bold\n            italic\n            href\n          }\n        }\n      }\n    }\n  ",
 ): (typeof documents)["\n    query GuidesPage($preview: Boolean!) {\n      guides {\n        id\n        slug\n        title\n        region\n        difficulty\n        lengthKm\n        excerpt\n      }\n      notices(preview: $preview) {\n        id\n        title\n        level\n        status\n        guideSlug\n        body {\n          runs {\n            text\n            bold\n            italic\n            href\n          }\n        }\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "\n    query GuidesForNewTour {\n      guides {\n        id\n        title\n        region\n        lengthKm\n        published\n      }\n    }\n  ",
+): (typeof documents)["\n    query GuidesForNewTour {\n      guides {\n        id\n        title\n        region\n        lengthKm\n        published\n      }\n    }\n  "];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(
+  source: "\n    mutation CreateTour($tour: CreateTourInput!) {\n      createTour(tour: $tour) {\n        id\n      }\n    }\n  ",
+): (typeof documents)["\n    mutation CreateTour($tour: CreateTourInput!) {\n      createTour(tour: $tour) {\n        id\n      }\n    }\n  "];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

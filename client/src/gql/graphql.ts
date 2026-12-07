@@ -11,6 +11,14 @@ import type { TypedDocumentNode as DocumentNode } from "@graphql-typed-document-
 /** Vad ett block i guidens text ÄR – klienten bestämmer hur det ser ut */
 export type BlockType = "HEADING_2" | "HEADING_3" | "LIST" | "PARAGRAPH";
 
+export type CreateTourInput = {
+  distanceM: number;
+  guideId?: string | number | null | undefined;
+  notes?: string | null | undefined;
+  startedAt: string;
+  title: string;
+};
+
 export type GuideDetailsQueryVariables = Exact<{
   slug: string;
 }>;
@@ -86,6 +94,24 @@ export type GuidesPageQuery = {
     }>;
   }>;
 };
+
+export type GuidesForNewTourQueryVariables = Exact<{ [key: string]: never }>;
+
+export type GuidesForNewTourQuery = {
+  guides: Array<{
+    id: string;
+    title: string;
+    region: string;
+    lengthKm: number;
+    published: boolean;
+  }>;
+};
+
+export type CreateTourMutationVariables = Exact<{
+  tour: CreateTourInput;
+}>;
+
+export type CreateTourMutation = { createTour: { id: string } };
 
 export type MinaTurerQueryVariables = Exact<{ [key: string]: never }>;
 
@@ -393,6 +419,86 @@ export const GuidesPageDocument = {
     },
   ],
 } as unknown as DocumentNode<GuidesPageQuery, GuidesPageQueryVariables>;
+export const GuidesForNewTourDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "query",
+      name: { kind: "Name", value: "GuidesForNewTour" },
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "guides" },
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+                { kind: "Field", name: { kind: "Name", value: "title" } },
+                { kind: "Field", name: { kind: "Name", value: "region" } },
+                { kind: "Field", name: { kind: "Name", value: "lengthKm" } },
+                { kind: "Field", name: { kind: "Name", value: "published" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<
+  GuidesForNewTourQuery,
+  GuidesForNewTourQueryVariables
+>;
+export const CreateTourDocument = {
+  kind: "Document",
+  definitions: [
+    {
+      kind: "OperationDefinition",
+      operation: "mutation",
+      name: { kind: "Name", value: "CreateTour" },
+      variableDefinitions: [
+        {
+          kind: "VariableDefinition",
+          variable: { kind: "Variable", name: { kind: "Name", value: "tour" } },
+          type: {
+            kind: "NonNullType",
+            type: {
+              kind: "NamedType",
+              name: { kind: "Name", value: "CreateTourInput" },
+            },
+          },
+        },
+      ],
+      selectionSet: {
+        kind: "SelectionSet",
+        selections: [
+          {
+            kind: "Field",
+            name: { kind: "Name", value: "createTour" },
+            arguments: [
+              {
+                kind: "Argument",
+                name: { kind: "Name", value: "tour" },
+                value: {
+                  kind: "Variable",
+                  name: { kind: "Name", value: "tour" },
+                },
+              },
+            ],
+            selectionSet: {
+              kind: "SelectionSet",
+              selections: [
+                { kind: "Field", name: { kind: "Name", value: "id" } },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+} as unknown as DocumentNode<CreateTourMutation, CreateTourMutationVariables>;
 export const MinaTurerDocument = {
   kind: "Document",
   definitions: [

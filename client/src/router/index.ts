@@ -33,6 +33,12 @@ const router = createRouter({
       component: () => import("../views/ToursView.vue"),
     },
     {
+      path: "/tours/new",
+      name: "new-tour",
+      component: () => import("../views/NewTourView.vue"),
+      meta: { requiresAuth: true },
+    },
+    {
       path: "/tour/:id",
       name: "tour",
       props: true,
