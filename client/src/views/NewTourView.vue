@@ -209,25 +209,27 @@ async function onSubmit() {
       </div>
 
       <div class="field">
-        <label for="tour-guide"
-          >Guide <span class="optional">(valfritt)</span></label
-        >
-        <select
-          id="tour-guide"
-          v-model="form.guideId"
-          :disabled="guidesLoading"
-        >
-          <option :value="null">
-            {{ guidesLoading ? "Hämtar guider…" : "Ingen guide" }}
-          </option>
-          <option v-for="guide in guides" :key="guide.id" :value="guide.id">
-            {{ guide.title }} – {{ guide.region }} ({{
-              formatKm(guide.lengthKm)
-            }}
-            km)
-          </option>
-        </select>
+        <!-- Samma ordning som våra vyer: fel, laddar, tomt, innehåll.
+             Turen går att spara utan guide i alla fyra lägena. -->
         <p v-if="guidesError" class="hint">{{ guidesError }}</p>
+        <p v-else-if="guidesLoading || !guidesData">Laddar...</p>
+        <p v-else-if="guides.length === 0">
+          Det finns inga publicerade guider att välja.
+        </p>
+        <template v-else>
+          <label for="tour-guide"
+            >Guide <span class="optional">(valfritt)</span></label
+          >
+          <select id="tour-guide" v-model="form.guideId">
+            <option :value="null">Ingen guide</option>
+            <option v-for="guide in guides" :key="guide.id" :value="guide.id">
+              {{ guide.title }} – {{ guide.region }} ({{
+                formatKm(guide.lengthKm)
+              }}
+              km)
+            </option>
+          </select>
+        </template>
       </div>
 
       <div class="field">
