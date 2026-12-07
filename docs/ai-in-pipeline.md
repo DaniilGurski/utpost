@@ -22,17 +22,26 @@ Vi har inte _zero data retention_: det kräver ett avtal med Anthropic ([dokumen
 
 ## Utvärderingen
 
-_Minst tre punkter ur AI-kommentarer på era egna PR:ar. Minst en där granskningen hade fel eller inte kunde veta._
+På [#234](https://github.com/DaniilGurski/utpost/pull/234) svarade granskningen "Inget att anmärka på". Vi hade skrivit tre egna punkter i [#231](https://github.com/DaniilGurski/utpost/issues/231) innan vi läste den, och de är raderna nedan. [#235](https://github.com/DaniilGurski/utpost/pull/235) fick ingen granskning alls (401, nyckeln godtogs inte).
 
-| PR  | Punkten i några ord | Träff / miss / oavgjord | Varför | Vad vi gjorde |
-| --- | ------------------- | ----------------------- | ------ | ------------- |
-|     |                     |                         |        |               |
-|     |                     |                         |        |               |
-|     |                     |                         |        |               |
+| PR                                                      | Punkten i några ord                                                        | Träff / miss / oavgjord | Varför                                                                                                            | Vad vi gjorde                 |
+| ------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| [#234](https://github.com/DaniilGurski/utpost/pull/234) | 0 eller negativ längd ger "ca 0 min" eller "ca -1 h -15 min"               | miss                    | Att `length_km` saknar en check syns i `api/src/db/migrate.js`, utanför diffen. Modellen ser bara diffen          | Noterat, inte rättat i M11    |
+| [#234](https://github.com/DaniilGurski/utpost/pull/234) | Okänd svårighetsgrad räknas som lätt, och jämförelsen är skiftlägeskänslig | oavgjord                | Följer regel 2 i `docs/gangtid.md`. Om okänt ska räknas som svårt är en produktfråga som modellen inte kan avgöra | Låter det vara, enligt specen |
+| [#234](https://github.com/DaniilGurski/utpost/pull/234) | "h" och "min" läses dåligt av en skärmläsare                               | miss                    | Rätt men liten. Modellen tog inte upp den                                                                         | Sparat till senare            |
+
+**Vad hade granskningen fel om?** Den var tyst på #234: det den inte såg (schemat utanför diffen, specen) kunde den inte anmärka på. "Inget att anmärka på" betyder alltså inte att det inte finns något att hitta.
+
+**Vad gör vi när vi inte håller med, och vem avgör?** PR:ens författare svarar på kommentaren med varför. Den mänskliga granskaren avgör.
+
+**Vad kostar det, och är det värt det på en PR med bara text?** Ca 60 öre per granskning (se ovan). En PR med bara text, som den här, granskas inte alls: diffen under kodmapparna är tom, så den kostar 0 kr. Billigt, men hittills fann den 0 av våra 3 punkter.
 
 ## Våra regler
 
-_Tre till fem rader. När läser ni kommentaren, vem svarar på den, vad händer när ni inte håller med, och vad får modellen aldrig avgöra?_
+1. Vi skriver våra egna punkter i _M11: före_ innan vi läser AI-kommentaren.
+2. PR:ens författare svarar på varje punkt: rättat, eller inte och varför.
+3. När vi inte håller med modellen avgör den mänskliga granskaren.
+4. Modellen godkänner, mergar eller avgör aldrig, och aldrig frågor om säkerhet eller produkten.
 
 ## Den genererade komponenten
 
