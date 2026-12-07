@@ -1,6 +1,9 @@
 <script setup lang="ts">
 import { useQuery } from "@urql/vue";
 import { graphql } from "../gql";
+import { useAuthStore } from "../stores/auth";
+
+const auth = useAuthStore();
 
 const { data, fetching, error } = useQuery({
   query: graphql(`
@@ -26,6 +29,9 @@ const { data, fetching, error } = useQuery({
 
 <template>
   <h1>Turer</h1>
+  <RouterLink v-if="auth.isLoggedIn" :to="{ name: 'new-tour' }"
+    >Logga en ny tur</RouterLink
+  >
 
   <p v-if="error">{{ error.message }}</p>
   <p v-else-if="fetching || !data">Laddar...</p>

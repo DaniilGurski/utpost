@@ -2,6 +2,7 @@ import { ref } from "vue";
 import { cleanup, render, screen, within } from "@testing-library/vue";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useQuery } from "@urql/vue";
+import { createPinia } from "pinia";
 import ToursView from "./ToursView.vue";
 
 // Bara useQuery byts ut, resten av @urql/vue fungerar som vanligt
@@ -35,7 +36,11 @@ const respondWith = (result: {
 
 const renderView = () =>
   render(ToursView, {
-    global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+    global: {
+      // Länken "Logga en ny tur" läser auth-storen
+      plugins: [createPinia()],
+      stubs: { RouterLink: { template: "<a><slot /></a>" } },
+    },
   });
 
 afterEach(() => {

@@ -135,6 +135,19 @@ async function onSubmit() {
   });
   submitting.value = false;
 
+  // Vakten i routern är UX. Skyddet är API:ets UNAUTHENTICATED, t.ex. om
+  // token gått ut medan formuläret var öppet: då till inloggningen och tillbaka hit.
+  const unauthenticated = result.error?.graphQLErrors.some(
+    (e) => e.extensions?.code === "UNAUTHENTICATED",
+  );
+  if (unauthenticated) {
+    await router.replace({
+      name: "login",
+      query: { redirect: route.fullPath },
+    });
+    return;
+  }
+
   if (result.error || !result.data) {
     submitError.value =
       result.error?.message ?? "Turen kunde inte sparas. Försök igen.";
