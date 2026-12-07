@@ -70,7 +70,9 @@ describe("GuideDetailView", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Kungsleden" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Lappland · medel · 12 km")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Lappland · medel · 12 km · ca 3 h 45 min"),
+    ).toBeInTheDocument();
     expect(screen.getByText("Gå norrut.")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { level: 2, name: "Vägen dit" }),
