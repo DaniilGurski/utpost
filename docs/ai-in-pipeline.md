@@ -4,11 +4,21 @@ _Skrivs i M11. Här står vad ni har kopplat in, hur ofta det har rätt och vilk
 
 ## Vad vi kopplade in
 
-_Två eller tre meningar: vilket steg, när det körs, vad det får se och vad det får göra. Vad kostar en granskning (raden `Tokens:` i jobbets logg)?_
+Jobbet _AI-granskning (förslag)_ i `.github/workflows/ai-review.yml` körs på varje ny PR och varje push till den (inte från forkar). Det skickar diffen under `client/src`, `api/src` och `functions/src` (utom `client/src/gql`, högst 1 500 rader) till `claude-opus-5-5` och postar svaret som en kommentar. Det får bara läsa koden och kommentera (`contents: read`, `pull-requests: write`) och blir aldrig rött, så det är inte ett krav i _main guard_.
+
+En granskning av [#234](https://github.com/DaniilGurski/utpost/pull/234) (214 rader diff) kostade `Tokens: 4281 in, 2117 ut`. Med $4 per miljon in och $20 per miljon ut blir det ca $0,06, ungefär 60 öre.
 
 ## Vad vi skickar, och till vem
 
-_Vilken kod lämnar repot när steget körs? Läs leverantörens dokumentation om hur det ni skickar lagras och används, och svara med länk och datum: sparas det, hur länge, och tränas modeller på det?_
+Diffen ovan, alltså vår källkod (inga `.env`-filer eller secrets), och granskningsprompten skickas till Anthropics API. Läst 2026-12-07:
+
+| Fråga                   | Svar                                                                        | Källa                                                                                                                                                                                                     |
+| ----------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sparas det?             | Ja, en tid                                                                  | [Anthropic: How long do you store my organization's data?](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)                                                   |
+| Hur länge?              | Raderas inom 30 dagar. Flaggas det mot användarpolicyn: upp till 2 år       | Samma sida                                                                                                                                                                                                |
+| Tränas modeller på det? | Nej, inte som standard (bara om vi själva skickar feedback eller godkänner) | [Anthropic: Is my data used for model training?](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training), [Commercial Terms](https://www.anthropic.com/legal/commercial-terms) |
+
+Vi har inte _zero data retention_: det kräver ett avtal med Anthropic ([dokumentationen](https://platform.claude.com/docs/en/build-with-claude/zero-data-retention)).
 
 ## Utvärderingen
 
