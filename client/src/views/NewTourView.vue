@@ -1,40 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from "vue";
+import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-
-type Guide = {
-  id: number;
-  slug: string;
-  title: string;
-  region: string;
-  difficulty: string;
-  length_km: number;
-  body_html: string;
-  hero_image: string | null;
-  published: boolean;
-  author_id: number | null;
-  updated_at: string;
-};
-
-type Tour = {
-  id: number;
-  user_id: number;
-  guide_id: number | null;
-  title: string;
-  started_at: string;
-  distance_m: number;
-  notes: string | null;
-};
-
-// Body som skickas till servern. userId skickas INTE härifrån –
-// servern tar den från sessionen och anropar sedan createTour.
-type CreateTourBody = {
-  guideId: number | null;
-  title: string;
-  startedAt: string; // ISO 8601 i UTC
-  distanceM: number; // heltal, meter
-  notes: string | null;
-};
+import { useMutation, useQuery } from "@urql/vue";
+import { graphql } from "../gql";
 
 const router = useRouter();
 const route = useRoute();
@@ -51,19 +19,56 @@ const form = reactive({
   title: "",
   startedAt: nowForDatetimeLocal(),
   distanceKm: null as number | null,
-  guideId: null as number | null,
+  // GraphQL-id är strängar
+  guideId: null as string | null,
   notes: "",
 });
 
 // Gör det möjligt att länka hit från en guide: /tours/new?guide=12
-const guideFromQuery = Number(route.query.guide);
-if (Number.isInteger(guideFromQuery) && guideFromQuery > 0) {
-  form.guideId = guideFromQuery;
+if (typeof route.query.guide === "string" && route.query.guide !== "") {
+  form.guideId = route.query.guide;
 }
 
-const guides = ref<Guide[]>([]);
-const guidesLoading = ref(true);
-const guidesError = ref<string | null>(null);
+const {
+  data: guidesData,
+  fetching: guidesLoading,
+  error: guidesQueryError,
+} = useQuery({
+  query: graphql(`
+    query GuidesForNewTour {
+      guides {
+        id
+        title
+        region
+        lengthKm
+        published
+      }
+    }
+  `),
+});
+
+// guides ger även opublicerade guider (listGuides har ingen where), så
+// filtret behövs här
+const guides = computed(() =>
+  (guidesData.value?.guides ?? [])
+    .filter((g) => g.published)
+    .sort((a, b) => a.title.localeCompare(b.title, "sv")),
+);
+const guidesError = computed(() =>
+  guidesQueryError.value
+    ? "Kunde inte hämta guider. Du kan fortfarande spara turen utan guide."
+    : null,
+);
+
+const { executeMutation: createTour } = useMutation(
+  graphql(`
+    mutation CreateTour($tour: CreateTourInput!) {
+      createTour(tour: $tour) {
+        id
+      }
+    }
+  `),
+);
 
 const submitting = ref(false);
 const submitError = ref<string | null>(null);
@@ -107,32 +112,7 @@ function formatKm(km: number): string {
 }
 
 function useGuideLength() {
-  if (selectedGuide.value) form.distanceKm = selectedGuide.value.length_km;
-}
-
-function goToLogin() {
-  router.replace({ path: "/login", query: { redirect: route.fullPath } });
-}
-
-async function loadGuides() {
-  guidesLoading.value = true;
-  guidesError.value = null;
-  try {
-    const res = await fetch("/api/guides?published=true", {
-      credentials: "include",
-      headers: { Accept: "application/json" },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data: Guide[] = await res.json();
-    guides.value = data
-      .filter((g) => g.published)
-      .sort((a, b) => a.title.localeCompare(b.title, "sv"));
-  } catch {
-    guidesError.value =
-      "Kunde inte hämta guider. Du kan fortfarande spara turen utan guide.";
-  } finally {
-    guidesLoading.value = false;
-  }
+  if (selectedGuide.value) form.distanceKm = selectedGuide.value.lengthKm;
 }
 
 async function onSubmit() {
@@ -143,48 +123,29 @@ async function onSubmit() {
   submitError.value = null;
 
   const notes = form.notes.trim();
-  const body: CreateTourBody = {
-    guideId: form.guideId,
-    title: form.title.trim(),
-    // datetime-local tolkas som lokal tid → skickas som UTC
-    startedAt: new Date(form.startedAt).toISOString(),
-    distanceM: Math.round((form.distanceKm as number) * 1000),
-    notes: notes === "" ? null : notes,
-  };
+  const result = await createTour({
+    tour: {
+      guideId: form.guideId,
+      title: form.title.trim(),
+      // datetime-local tolkas som lokal tid → skickas som UTC
+      startedAt: new Date(form.startedAt).toISOString(),
+      distanceM: Math.round((form.distanceKm as number) * 1000),
+      notes: notes === "" ? null : notes,
+    },
+  });
+  submitting.value = false;
 
-  try {
-    const res = await fetch("/api/tours", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify(body),
-    });
-
-    if (res.status === 401) {
-      goToLogin();
-      return;
-    }
-    if (!res.ok) {
-      const payload = await res.json().catch(() => null);
-      throw new Error(
-        payload?.message ?? "Turen kunde inte sparas. Försök igen.",
-      );
-    }
-
-    const tour: Tour = await res.json();
-    await router.push({ name: "tour", params: { id: String(tour.id) } });
-  } catch (err) {
+  if (result.error || !result.data) {
     submitError.value =
-      err instanceof Error ? err.message : "Något gick fel. Försök igen.";
-  } finally {
-    submitting.value = false;
+      result.error?.message ?? "Turen kunde inte sparas. Försök igen.";
+    return;
   }
-}
 
-onMounted(loadGuides);
+  await router.push({
+    name: "tour",
+    params: { id: result.data.createTour.id },
+  });
+}
 </script>
 
 <template>
@@ -248,7 +209,7 @@ onMounted(loadGuides);
           </option>
           <option v-for="guide in guides" :key="guide.id" :value="guide.id">
             {{ guide.title }} – {{ guide.region }} ({{
-              formatKm(guide.length_km)
+              formatKm(guide.lengthKm)
             }}
             km)
           </option>
@@ -276,7 +237,7 @@ onMounted(loadGuides);
             class="secondary"
             @click="useGuideLength"
           >
-            Använd guidens längd ({{ formatKm(selectedGuide.length_km) }} km)
+            Använd guidens längd ({{ formatKm(selectedGuide.lengthKm) }} km)
           </button>
         </div>
         <p
