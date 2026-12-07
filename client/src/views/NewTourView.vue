@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from "vue";
+import { computed, nextTick, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useMutation, useQuery } from "@urql/vue";
 import { graphql } from "../gql";
@@ -107,6 +107,19 @@ const selectedGuide = computed(
   () => guides.value.find((g) => g.id === form.guideId) ?? null,
 );
 
+const fieldIds = {
+  title: "tour-title",
+  startedAt: "tour-started",
+  distanceKm: "tour-distance",
+} as const;
+
+// aria-describedby bara när felet finns: ett id som saknas i DOM:en pekar på ingenting
+function describedBy(field: keyof typeof fieldIds) {
+  return touched[field] && errors.value[field]
+    ? `${fieldIds[field]}-error`
+    : undefined;
+}
+
 function formatKm(km: number): string {
   return km.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
 }
@@ -117,7 +130,17 @@ function useGuideLength() {
 
 async function onSubmit() {
   touched.title = touched.startedAt = touched.distanceKm = true;
-  if (!isValid.value || submitting.value) return;
+  if (submitting.value) return;
+  if (!isValid.value) {
+    // Med tangentbord: hamna i första felaktiga fältet, där felet läses upp
+    const first = (["title", "startedAt", "distanceKm"] as const).find(
+      (field) => errors.value[field],
+    );
+    // Vänta tills felmeddelandet finns, så att det läses upp tillsammans med fältet
+    await nextTick();
+    if (first) document.getElementById(fieldIds[first])?.focus();
+    return;
+  }
 
   submitting.value = true;
   submitError.value = null;
@@ -176,7 +199,7 @@ async function onSubmit() {
           autocomplete="off"
           placeholder="T.ex. Morgontur runt Tyresta"
           :aria-invalid="touched.title && !!errors.title"
-          aria-describedby="tour-title-error"
+          :aria-describedby="describedBy('title')"
           @blur="touched.title = true"
         />
         <p
@@ -196,7 +219,7 @@ async function onSubmit() {
           type="datetime-local"
           :max="nowForDatetimeLocal()"
           :aria-invalid="touched.startedAt && !!errors.startedAt"
-          aria-describedby="tour-started-error"
+          :aria-describedby="describedBy('startedAt')"
           @blur="touched.startedAt = true"
         />
         <p
@@ -243,7 +266,7 @@ async function onSubmit() {
             min="0"
             step="0.1"
             :aria-invalid="touched.distanceKm && !!errors.distanceKm"
-            aria-describedby="tour-distance-error"
+            :aria-describedby="describedBy('distanceKm')"
             @blur="touched.distanceKm = true"
           />
           <button
