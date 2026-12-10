@@ -1,17 +1,18 @@
 # Kunskapslog
 
-| Kursmål                  | Post i vecka | Var det syns i mitt arbete                                                        | Siktar på VG |
-| ------------------------ | ------------ | --------------------------------------------------------------------------------- | ------------ |
-| Fullstack 4              | V38          | PR #16, `README.md`, `.github/`                                                   | -            |
-| Fullstack 5 · Cloud 3    | V39          | PR #32, `README.md` PR #34, `.github/workflows/ci.yml`                            | -            |
-| Fullstack 3 · Cloud 5, 6 | V40          | PR #48, PR #68, `docs/testing.md` PR #74, `.github/workflows/ci.yml` PR #60       | -            |
-| Fullstack 1 · Cloud 4    | V41          | PR #83, PR #87 `docs/decisions/database.md`, PR #90 `README.md`, PR #92           | -            |
-| Fullstack 2              | V42          | PR #97, PR #99, PR #111, PR #114 `docs/decisions/api-style.md`                    | -            |
-| Fullstack 2 · Cloud 6    | V43          | PR #118, PR #119, PR #120, PR #122/#125, PR #124, PR #133, `README.md`            | -            |
-| Cloud 1                  | V44          | PR #141, PR #142, PR #144, PR #145, PR #152, PR #153, `docs/decisions/hosting.md` | -            |
-| Cloud 2                  | V45          | PR #165, PR #166/#167, PR #168, PR #169/#171, `docs/decisions/serverless.md`      | -            |
-| Fullstack 8              | V46          | PR #176, PR #177, PR #182, PR #187 `docs/security.md`                             | -            |
-| Fullstack 9              | V47          | PR #192, PR #193, PR #196, PR #200, PR #202 `docs/decisions/cms.md`               | -            |
+| Kursmål                  | Post i vecka | Var det syns i mitt arbete                                                                      | Siktar på VG |
+| ------------------------ | ------------ | ----------------------------------------------------------------------------------------------- | ------------ |
+| Fullstack 4              | V38          | PR #16, `README.md`, `.github/`                                                                 | -            |
+| Fullstack 5 · Cloud 3    | V39          | PR #32, `README.md` PR #34, `.github/workflows/ci.yml`                                          | -            |
+| Fullstack 3 · Cloud 5, 6 | V40          | PR #48, PR #68, `docs/testing.md` PR #74, `.github/workflows/ci.yml` PR #60                     | -            |
+| Fullstack 1 · Cloud 4    | V41          | PR #83, PR #87 `docs/decisions/database.md`, PR #90 `README.md`, PR #92                         | -            |
+| Fullstack 2              | V42          | PR #97, PR #99, PR #111, PR #114 `docs/decisions/api-style.md`                                  | -            |
+| Fullstack 2 · Cloud 6    | V43          | PR #118, PR #119, PR #120, PR #122/#125, PR #124, PR #133, `README.md`                          | -            |
+| Cloud 1                  | V44          | PR #141, PR #142, PR #144, PR #145, PR #152, PR #153, `docs/decisions/hosting.md`               | -            |
+| Cloud 2                  | V45          | PR #165, PR #166/#167, PR #168, PR #169/#171, `docs/decisions/serverless.md`                    | -            |
+| Fullstack 8              | V46          | PR #176, PR #177, PR #182, PR #187 `docs/security.md`                                           | -            |
+| Fullstack 9              | V47          | PR #192, PR #193, PR #196, PR #200, PR #202 `docs/decisions/cms.md`                             | -            |
+| Fullstack 6, 7           | V48          | PR #214, PR #215, PR #217, PR #218 `docs/performance.md`, PR #222 `docs/decisions/rendering.md` | -            |
 
 ## Vecka 38 – Ramverket och arbetssättet
 
@@ -271,6 +272,35 @@ Fullstack 9: PR #192 (CMS-lagret bakom API:et), PR #193 (rich text som data, fö
 ### Kvar att förstå
 
 Guidernas text ligger nu också i Contentful, men notiserna kopplas fortfarande till en guide med strängen `guideSlug`. Borde det vara en referens till guidens entry i Contentful i stället, så att en felstavning inte kan hända?
+
+### Siktar på VG
+
+Nej.
+
+## Vecka 48 – Rendering, prestanda och struktur
+
+**Kursmål:** Fullstack 6, 7
+
+### Vad jag förstått
+
+Fullstack 6:
+
+- CSR, SSR och SSG skiljer sig i var och när sidan ritas: i browsern vid varje besök, på servern vid varje besök eller en gång vid bygget. Med vår CSR ger `curl` mot en guide 511 byte tom HTML, och en guide som inte finns ger ändå 200. Vi behöll CSR (#222): guiden klarar budgeten och ingen hittar oss via Google än. SSG blir värt det först om guiderna ska hittas via sökmotorer, t.ex. vid lanseringen i Norge
+
+Fullstack 7:
+
+- gzip i nginx flyttade mest (#214). Nästan hela vikten var en enda okomprimerad bundle, och JavaScriptet gick från 144 till 58 kB (−60 %)
+- Lazy routes ger en chunk per vy (#215), så varje route blir en modulgräns. Första besöket blev till och med 1–2 kB tyngre. `GuidesView` ligger kvar i huvudbundlen, eftersom dess `<h1>` är LCP-elementet och en lazy vy hade lagt en hämtning till före den
+
+### Var det syns i mitt arbete
+
+Fullstack 6: PR #222 (`docs/decisions/rendering.md`)
+
+Fullstack 7: PR #214 (gzip), PR #215 (lazy routes), PR #217 (vendor-chunk), PR #218 (`docs/performance.md`)
+
+### Kvar att förstå
+
+Hur man får en riktig 404 för en guide som inte finns utan att byta till SSR. Kan nginx på något sätt känna till guiderna?
 
 ### Siktar på VG
 
