@@ -13,6 +13,7 @@
 | Fullstack 8              | V46          | PR #176, PR #177, PR #182, PR #187 `docs/security.md`                                           | -            |
 | Fullstack 9              | V47          | PR #192, PR #193, PR #196, PR #200, PR #202 `docs/decisions/cms.md`                             | -            |
 | Fullstack 6, 7           | V48          | PR #214, PR #215, PR #217, PR #218 `docs/performance.md`, PR #222 `docs/decisions/rendering.md` | -            |
+| Fullstack 19             | V49          | PR #225, PR #234, PR #235, PR #236 `docs/ai-in-pipeline.md`, `docs/decisions/ai-granskning.md`  | -            |
 
 ## Vecka 38 – Ramverket och arbetssättet
 
@@ -301,6 +302,30 @@ Fullstack 7: PR #214 (gzip), PR #215 (lazy routes), PR #217 (vendor-chunk), PR #
 ### Kvar att förstå
 
 Hur man får en riktig 404 för en guide som inte finns utan att byta till SSR. Kan nginx på något sätt känna till guiderna?
+
+### Siktar på VG
+
+Nej.
+
+## Vecka 49 – AI i flödet
+
+**Kursmål:** Fullstack 19
+
+### Vad jag förstått
+
+Fullstack 19:
+
+- AI-granskningen är bara ett förslag. Den kommenterar men stoppar aldrig en merge (`docs/decisions/ai-granskning.md`). Modellen ser bara diffen, så på #234 hittade den 0 av våra 3 punkter: ett av felen låg i `migrate.js`, utanför diffen. "Inget att anmärka på" betyder alltså inte att PR:en är bra. Som krav hade 401-felen dessutom stoppat både #234 och #235
+- Diffen skickas till Anthropic. Den raderas inom 30 dagar och används inte för träning, men vi har ingen zero data retention. En granskning kostar ca 60 öre
+- Den genererade komponenten (#235): modellen gissade REST, cookie-inloggning och databasens fältnamn. Typen `Guide` som vi klistrade in ledde den fel, och schemat hade varit rätt sak att ge den. Varje anpassning blev en egen commit
+
+### Var det syns i mitt arbete
+
+Fullstack 19: PR #225 (workflow och skript), PR #234 (PR:en som granskades), PR #235 (genererad komponent), PR #236 (`docs/ai-in-pipeline.md`, `docs/decisions/ai-granskning.md`)
+
+### Kvar att förstå
+
+Blir granskningen bättre om modellen också får schemat och specen, och hur mycket kan vi skicka innan det kostar för mycket eller visar för mycket?
 
 ### Siktar på VG
 
