@@ -43,7 +43,7 @@ const myTours = computed(
     <template v-else>
       <h2>Mina turer ({{ myTours.length }})</h2>
       <p v-if="myTours.length === 0">Du har inga turer än.</p>
-      <ul v-else>
+      <ul v-else class="divided-list">
         <li v-for="tour in myTours" :key="tour.id">
           <RouterLink :to="{ name: 'tour', params: { id: tour.id } }">{{
             tour.title

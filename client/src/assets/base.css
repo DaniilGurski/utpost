@@ -1,0 +1,22 @@
+/* #241: design tokens for the facelift (variant A, "lugn topbar") */
+:root {
+  --color-bg: #fafaf9;
+  --color-surface: #fff;
+  --color-text: #1c1917;
+  --color-muted: #57534e;
+  --color-subtle: #78716c;
+  --color-border: #e7e5e4;
+  --color-border-strong: #d6d3d1;
+  --color-accent: #166534;
+  --color-accent-hover: #14532d;
+  --color-on-accent: #fff;
+  --radius: 8px;
+  --column-width: 46rem;
+  --font: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

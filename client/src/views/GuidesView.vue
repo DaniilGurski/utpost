@@ -59,7 +59,7 @@ const filteredGuidesCount = computed(() => filteredGuides.value.length);
 </script>
 
 <template>
-  <h1>Guides View</h1>
+  <h1>Guider</h1>
 
   <label v-if="isEditor">
     <input v-model="preview" type="checkbox" />
@@ -82,7 +82,7 @@ const filteredGuidesCount = computed(() => filteredGuides.value.length);
     <p v-else>Inga träffar</p>
   </div>
 
-  <ul>
+  <ul class="divided-list">
     <li v-for="guide in filteredGuides" :key="guide.id">
       <GuideCard :guide="guide" />
     </li>
