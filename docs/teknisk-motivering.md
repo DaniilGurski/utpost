@@ -8,7 +8,7 @@ Jobbet _Säkerhet_ får stoppa en merge när Trivy hittar en sårbarhet på niv�
 
 Den ser allt som ligger i den färdiga imagen, också det som kom med basimagen `node:22-alpine`: Alpine-paket som OpenSSL och den npm som följer med Node. npm audit läser bara vår `package-lock.json` och ser inget av det.
 
-Den 1/12 blev `main` röd på `libcrypto3` CVE-2026-124709 (HIGH, fixad i 3.5.9-r2) i Alpine-basen. Ingen del av vår kod har ändrats. #217 var grön på sin PR och blev röd på `main` när CVE:n hade publicerats. Samma fynd stoppade sedan #218 ([körning 46692563549](https://github.com/DaniilGurski/utpost/actions/runs/46692563549)), en prestanda-PR utan koppling till säkerhet. Fixen, `apk upgrade` i `api/Dockerfile`, mergades 27 minuter senare (#221).
+Den 1/12 blev `main` röd på `libcrypto3` CVE-2026-124709 (HIGH, fixad i 3.5.9-r2) i Alpine-basen. Ingen del av vår kod hade ändrats. #217 var grön på sin PR och blev röd på `main` när CVE:n hade publicerats. Samma fynd stoppade sedan #218 ([körning 46692563549](https://github.com/DaniilGurski/utpost/actions/runs/46692563549)), en prestanda-PR utan koppling till säkerhet. Fixen, `apk upgrade` i `api/Dockerfile`, mergades 27 minuter senare (#221).
 
 Tidigare, i PR #184 ([körning 43742138286](https://github.com/DaniilGurski/utpost/actions/runs/43742138286)), hittade den 10 HIGH i npm:s egna beroenden i basimagen medan npm audit var grön, och vi tog bort npm ur imagen.
 
@@ -35,9 +35,10 @@ Om imagen blir röd på `main` utan kodändring mer än två gånger på en mån
 
 - **Sidor:**
   - [Trivy: Filtering med severity](https://trivy.dev/docs/latest/configuration/filtering/#by-severity)
+  - [Trivy: Filtering med status (ignore-unfixed)](https://trivy.dev/docs/latest/configuration/filtering/#by-status)
   - [Trivy: Trivyignore](https://trivy.dev/docs/latest/configuration/filtering/#trivyignore)
 - **Läst:** 2026-12-10
-- **Det som avgjorde:** att man filtrerar på nivå med `severity` och bort sårbarheter utan fix med `ignore-unfixed`, och att undantag skrivs i `.trivyignore` med ett id per rad och kommentarer med `#`. Det blev `severity: HIGH,CRITICAL`, `ignore-unfixed: true` och vår `.trivyignore`.
+- **Det som avgjorde:** att man filtrerar på nivå med `severity` och bort sårbarheter utan fix med `ignore-unfixed`, och att undantag skrivs i `.trivyignore`, ett id per rad med kommentarer med `#`, så som exemplet på sidan visar. Det blev `severity: HIGH,CRITICAL`, `ignore-unfixed: true` och vår `.trivyignore`.
 - **Det den inte svarade på:** om en sårbarhet går att nå i vår app. Trivy jämför bara versionsnummer, så den vet inte att vi inte använder QUIC. Den bedömningen fick vi göra själva.
 
 ## Underskrift
