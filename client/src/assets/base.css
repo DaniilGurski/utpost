@@ -9,8 +9,9 @@
   --color-border-strong: #d6d3d1;
   --color-accent: #166534;
   --color-accent-hover: #14532d;
+  --color-on-accent: #fff;
   --radius: 8px;
-  --column: 46rem;
+  --column-width: 46rem;
   --font: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 

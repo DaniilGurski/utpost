@@ -44,7 +44,7 @@ Förbättring mot `perf-fore.json`: 339 poäng. Vikterna föll med drygt hälfte
 
 **Vilken av våra tre flyttade mest, och på vilken sida?** gzip (#214), på startsidan: JavaScript 144 → 58 kB (−86 kB, −60 %) och totalt 158 → 73 kB. De andra två flyttade första besöket med 1–2 kB åt vardera hållet. Lazy routes gav till och med 1–2 kB mer, eftersom varje sida nu hämtar en fil till.
 
-**Vad är LCP-elementet på startsidan, och vad måste ha hänt innan det kan ritas?** Rubriken `<h1>` i `GuidesView` (`body > div#app > h1`), bekräftad i Lighthouse-rapporten. Före den kan ritas måste HTML:en hämtas (cirka 0,3 s till första byte), och sedan JavaScriptet laddas och köras så att Vue monterar appen, routern skickar `/` vidare till `/guides` och `GuidesView` renderas. Det är _Element render delay_, resten av tiden. Rubriken ligger utanför laddningsgrenarna, så den väntar inte på GraphQL-svaret. Därför ligger `GuidesView` kvar i huvudbundlen i #215: en lazy start-vy hade lagt en hämtning till framför LCP.
+**Vad är LCP-elementet på startsidan, och vad måste ha hänt innan det kan ritas?** Rubriken `<h1>` i `GuidesView` (`body > div#app > h1` före #241; nu `body > div#app > main.page > h1`, som App.vue lindar vyerna i), bekräftad i Lighthouse-rapporten. Före den kan ritas måste HTML:en hämtas (cirka 0,3 s till första byte), och sedan JavaScriptet laddas och köras så att Vue monterar appen, routern skickar `/` vidare till `/guides` och `GuidesView` renderas. Det är _Element render delay_, resten av tiden. Rubriken ligger utanför laddningsgrenarna, så den väntar inte på GraphQL-svaret. Därför ligger `GuidesView` kvar i huvudbundlen i #215: en lazy start-vy hade lagt en hämtning till framför LCP.
 
 ## Budgeten
 

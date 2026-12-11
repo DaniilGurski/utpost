@@ -185,7 +185,7 @@ async function onSubmit() {
 </script>
 
 <template>
-  <main class="new-tour">
+  <div class="new-tour">
     <h1>Logga en ny tur</h1>
 
     <form novalidate @submit.prevent="onSubmit">
@@ -310,16 +310,10 @@ async function onSubmit() {
         </button>
       </div>
     </form>
-  </main>
+  </div>
 </template>
 
 <style scoped>
-.new-tour {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 2rem 1rem;
-}
-
 form {
   display: flex;
   flex-direction: column;
@@ -338,16 +332,7 @@ label {
 
 .optional {
   font-weight: 400;
-  color: #6b7280;
-}
-
-input,
-select,
-textarea {
-  font: inherit;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid #c7ccd1;
-  border-radius: 6px;
+  color: var(--color-subtle);
 }
 
 input[aria-invalid="true"] {
@@ -372,7 +357,7 @@ input[aria-invalid="true"] {
 
 .hint {
   margin: 0;
-  color: #6b7280;
+  color: var(--color-subtle);
   font-size: 0.9rem;
 }
 
@@ -382,23 +367,10 @@ input[aria-invalid="true"] {
   gap: 0.75rem;
 }
 
-button {
-  font: inherit;
-  padding: 0.6rem 1.1rem;
-  border-radius: 6px;
-  border: 1px solid #2f6f4f;
-  background: #2f6f4f;
-  color: #fff;
-  cursor: pointer;
-}
-
+/* #241: buttons come from main.css; only the secondary look is local */
 button.secondary {
+  border: 1px solid var(--color-accent);
   background: transparent;
-  color: #2f6f4f;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+  color: var(--color-accent);
 }
 </style>

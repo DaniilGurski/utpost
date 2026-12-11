@@ -47,13 +47,13 @@ const handleLogout = () => {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: rgb(250 250 249 / 0.85);
+  background: color-mix(in srgb, var(--color-bg) 85%, transparent);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--color-border);
 }
 
 .inner {
-  max-width: var(--column);
+  max-width: var(--column-width);
   margin: 0 auto;
   padding: 0.75rem 1.25rem;
   display: flex;
@@ -111,13 +111,13 @@ nav a.router-link-active {
   padding: 0.45rem 0.9rem;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-on-accent);
   font-size: 0.9rem;
   font-weight: 600;
 }
 
 .login:hover {
   background: var(--color-accent-hover);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 </style>

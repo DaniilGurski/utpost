@@ -6,15 +6,15 @@ import PrimaryHeader from "./components/PrimaryHeader.vue";
 <template>
   <PrimaryHeader />
 
-  <div class="page">
+  <main class="page">
     <RouterView />
-  </div>
+  </main>
 </template>
 
 <style scoped>
 /* #241: one narrow reading column for every view */
 .page {
-  max-width: var(--column);
+  max-width: var(--column-width);
   margin: 0 auto;
   padding: 2.5rem 1.25rem 6rem;
 }
