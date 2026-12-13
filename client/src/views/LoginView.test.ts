@@ -33,6 +33,11 @@ const loginSucceeds = () =>
     }),
   );
 
+const renderView = () =>
+  render(LoginView, {
+    global: { stubs: { RouterLink: { template: "<a><slot /></a>" } } },
+  });
+
 const fillAndSubmit = async () => {
   const user = userEvent.setup();
   await user.type(screen.getByLabelText("E-post"), "anna@example.com");
@@ -57,7 +62,7 @@ describe("LoginView (M8)", () => {
     mockedPost.mockResolvedValue(
       fail({ message: "fel e-post eller lösenord", status: 401 }),
     );
-    render(LoginView);
+    renderView();
     await fillAndSubmit();
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
@@ -69,7 +74,7 @@ describe("LoginView (M8)", () => {
 
   it("right credentials: token in memory, never in localStorage, and we go where we were headed", async () => {
     loginSucceeds();
-    render(LoginView);
+    renderView();
     await fillAndSubmit();
 
     expect(mockedPost).toHaveBeenCalledWith("/auth/login", {
@@ -87,7 +92,7 @@ describe("LoginView (M8)", () => {
     async (redirect) => {
       query.redirect = redirect;
       loginSucceeds();
-      render(LoginView);
+      renderView();
       await fillAndSubmit();
 
       expect(push).toHaveBeenCalledWith("/");

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { safeRedirect } from "../lib/redirect";
 import { useAuthStore } from "../stores/auth";
 
 const auth = useAuthStore();
@@ -11,17 +12,6 @@ const email = ref("");
 const password = ref("");
 const error = ref("");
 const busy = ref(false);
-
-// After login: back to where the user was going (?redirect=/tour/1/upload), else the start page.
-// Only relative paths: a "redirect" pointing at another site is ignored (open redirect).
-const next = () => {
-  const redirect = route.query.redirect;
-  return typeof redirect === "string" &&
-    redirect.startsWith("/") &&
-    !redirect.startsWith("//")
-    ? redirect
-    : "/";
-};
 
 const onSubmit = async () => {
   error.value = "";
@@ -34,7 +24,7 @@ const onSubmit = async () => {
     return;
   }
 
-  router.push(next());
+  router.push(safeRedirect(route.query));
 };
 </script>
 
@@ -58,6 +48,12 @@ const onSubmit = async () => {
       <p v-if="error" role="alert">{{ error }}</p>
       <button type="submit" :disabled="busy">Logga in</button>
     </form>
+    <p class="switch">
+      Inget konto?
+      <RouterLink :to="{ name: 'register', query: route.query }"
+        >Skapa ett konto</RouterLink
+      >
+    </p>
   </div>
 </template>
 
@@ -74,5 +70,8 @@ input {
   width: 100%;
   padding: 8px;
   margin-top: 4px;
+}
+.switch {
+  margin-top: 16px;
 }
 </style>
