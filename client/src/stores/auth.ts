@@ -26,10 +26,31 @@ export const useAuthStore = defineStore("auth", () => {
     return result;
   };
 
+  // M12 (#18): same shape as login. A taken e-mail gives 409 and the API's
+  // message goes back to the view; on success the new user is logged in.
+  const register = async (
+    email: string,
+    password: string,
+    displayName: string,
+  ) => {
+    const result = await post<AuthResponse>("/auth/register", {
+      email,
+      password,
+      displayName,
+    });
+
+    if (result.ok) {
+      setToken(result.value.token);
+      user.value = result.value.user;
+    }
+
+    return result;
+  };
+
   const logout = () => {
     setToken(null);
     user.value = null;
   };
 
-  return { user, isLoggedIn, login, logout };
+  return { user, isLoggedIn, login, register, logout };
 });
