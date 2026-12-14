@@ -136,6 +136,46 @@ README:n testades av någon som inte skrev den: en färsk klon, bara README:n, i
 - `shared/` – `@utpost/shared`, delade TypeScript-typer (API-kontraktet) som både `api` och `client` importerar
 - `infra/azure/` – staging i Azure Container Apps (se [Deploy](#deploy))
 
+## Arkitektur
+
+```mermaid
+flowchart LR
+  user([Webbläsare])
+
+  subgraph aca["Azure Container Apps: en app, fyra containrar"]
+    client["client<br/>nginx + Vue"]
+    api["api<br/>Express, REST + GraphQL"]
+    pg[("Postgres<br/>användare, guider, turer")]
+    mongo[("MongoDB<br/>turloggar")]
+  end
+
+  fn["Bildfunktion<br/>Azure Functions"]
+  cms["Contentful<br/>CMS, guidetexter och notiser"]
+
+  subgraph gh["GitHub"]
+    ci["GitHub Actions<br/>CI/CD"]
+    ghcr["ghcr.io<br/>images"]
+  end
+
+  user -->|HTTPS| client
+  client -->|"/api, /graphql"| api
+  api --> pg
+  api --> mongo
+  api -->|bildmått| fn
+  api -->|hämtar innehåll| cms
+  cms -.->|webhook vid publicering| api
+
+  ci -->|bygger images| ghcr
+  ci -->|"merge till main: byter image (OIDC)"| aca
+  ci -->|lägger upp koden| fn
+```
+
+- **Klienten och API:et** kör i samma Container App. Bara `client` (nginx) nås utifrån, och den skickar `/api/` och `/graphql` vidare till `api` på `localhost`.
+- **Databaserna** kör i staging som containrar i samma app, utan volym: varje kallstart ger tomma databaser som API:et seedar. I produktion blir det Neon och MongoDB Atlas, se [`docs/decisions/hosting.md`](docs/decisions/hosting.md).
+- **Bildfunktionen** och **Contentful** ligger utanför appen. Utan dem kör appen ändå, men utan bilduppladdning och utan CMS-innehåll.
+- **Pipelinen** beskrivs i [Deploy](#deploy) och [`docs/pipeline.md`](docs/pipeline.md).
+- **Lokalt** kör samma client, api, Postgres och MongoDB i Docker Compose (se [Kom igång](#kom-igång)).
+
 ## Arbetssätt
 
 ### Så ser ett vanligt arbetsflöde ut
