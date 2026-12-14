@@ -89,6 +89,11 @@ _Minst två riktiga alternativ, t.ex. "laga REST-endpointsen" (smalare svar, en 
 - **GraphQL för allt.** För: ett sätt att prata med API:et, klienten väljer själv sina fält. Emot: det mesta av API:et är REST i dag, och inloggning, uppladdning och health blir krångligare utan vinst.
 - **Valt: GraphQL och REST sida vid sida.** GraphQL där vyer behöver nästlad data och olika fält, REST där ett enkelt anrop räcker.
 
+## Vad som hade fått oss att byta
+
+1. **N+1 som inte går att lösa.** Om DataLoader i M5 inte hade fått ner turlistans 136 databasfrågor till ett fåtal, hade vi byggt en smal REST-endpoint för listan med en sammansatt fråga i stället.
+2. **Liten vinst.** Om en vy bara blir runt 27 % mindre via GraphQL, som startsidan, lagar vi REST-endpointen i stället för att flytta vyn.
+
 ## Konsekvenser
 
 _Vad kostar valet? Tänk på: cachning, felhantering i klienten (200 med `errors`), N+1 i resolvers (åtgärdas i M5), två sätt att prata med API:et under migreringen, typer som skrivs för hand tills codegen finns._

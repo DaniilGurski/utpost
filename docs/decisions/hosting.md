@@ -49,6 +49,11 @@ Om Azure försvann i morgon ändras infrastrukturen och deploy-jobbet, men inte 
 - `build`- och `test`-jobben i `ci.yml`
 - `docker-compose.yml`
 
+## Vad som hade fått oss att byta
+
+1. **Gratiskvoten.** Om den delade kvoten tar slut och staging börjar kosta pengar eller stängs av, jämför vi igen med Render/Railway, som har en egen gratisnivå.
+2. **Kallstarten.** Om de ca 30 s vid väckning stoppar dem som testar staging, kör vi minst en replica som i produktion och betalar för det.
+
 ## Konsekvenser
 
 - **Kallstart:** när appen har skalat till noll tar första anropet ca 30 s (uppmätt, se nedan) eftersom containrarna startar och databaserna seedas. Under väckningen svarar nginx 502 tills api:et är uppe.

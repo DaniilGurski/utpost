@@ -1,4 +1,4 @@
-# Teststrategi – Utpost
+# Beslutsdokument: teststrategi
 
 _Beslutsdokument. Skrivs av teamet i M2 och hålls levande. Det är det första av teamets sex beslutsdokument – samma mall som de andra i `docs/decisions/`._
 
@@ -62,6 +62,11 @@ E2E: inte i M2. Vi tar det först när flödet inloggning till tur finns, och ve
 
 - Vitest: fungerar bäst med Vue och Vite.
 - happy-dom: snabbare än jsdom, men saknar en del API-funktioner som jsdom har. Vi byter om vi stöter på det.
+
+## Vad som hade fått oss att byta
+
+1. **API som saknas i happy-dom.** Om ett test behöver en webbläsarfunktion som happy-dom inte har, byter vi till jsdom.
+2. **Långsamma integrationstester.** Om `npm run test:api` blir så långsamt att vi slutar köra det lokalt (i dag 7 s för 6 tester), delar vi upp sviten eller kör bara de berörda testerna lokalt och hela sviten i pipelinen.
 
 ## Konsekvenser
 
