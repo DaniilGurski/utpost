@@ -18,7 +18,7 @@ Cloud, CI/CD och arbetsmetodik + Avancerad fullstackutveckling, v. 38–51 2026
 | Cloud 1      | 44           | PR#150 .github/workflows/ci.yml                             | –            |
 | Cloud 2      | 45           | PR#184 docs/decisions/serverless.md                         | –            |
 | Fullstack 8  | 46           | docs/security.md –                                          |
-| Fullstack 9  | 47           | api/src/routes/cms.js api/src/cms/contentful.js             | –            |
+| Fullstack 9  | 47           | docs/decisions/cms.md                                       | –            |
 | Fullstack 6  | 48           | docs/performance.md docs/decisions/rendering.md             | –            |
 | Fullstack 7  | 48           | client/src/router/index.ts client/vite.config.js            | –            |
 | Fullstack 19 | 49           |                                                             | –            |
@@ -351,8 +351,7 @@ Guiderna i Utpost har legat som HTML i Postgres och den som ansvarar för redakt
 
 Fullstack 9:
 
-webhooken: api/src/routes/cms.js
-hantering av cache: api/src/cms/contentful.js
+docs/decisions/cms.md (granskning av PR#202, M9: CMS decision doc – guide text in Contentful)
 
 ### Kvar att förstå
 
