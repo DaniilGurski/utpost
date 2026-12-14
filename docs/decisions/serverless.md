@@ -111,6 +111,11 @@ Om kallstarten inte hade dugt:
 
 Logiken är portabel, skalet runt den är Azure.
 
+## Vad som hade fått oss att byta
+
+1. **Gratiskvoten.** Om funktionen går över kvoten (100 000 GB-s och 250 000 körningar per månad, delad med prenumerationen) eller ofta slår i taket `MAX_INSTANCES=10`, räknar vi om kostnaden mot alternativen i tabellen ovan.
+2. **Vi lämnar Azure.** Byter hosting-beslutet moln (se `hosting.md`) följer funktionen med: `image.js` flyttas oförändrad, medan handlern (ca 30 rader) och deploysteget skrivs om för Lambda eller Cloud Run.
+
 ## Konsekvenser
 
 - **Pris:** ungefärliga listpriser i Sweden Central (Azure Retail Prices API, 2026-11-10): $0.000026 per GB-s och $0.40 per miljon körningar. Gratiskvoten är 100 000 GB-s och 250 000 körningar per månad och delas av prenumerationen. Always-ready kostar $0.000004 per GB-s även i vila, ca $0.03/h eller $21/månad med 2 GB. Vi kör ingen always-ready, och `MAX_INSTANCES=10` sätter ett tak för vad en bugg kan kosta.

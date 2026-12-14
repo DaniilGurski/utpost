@@ -121,6 +121,11 @@ Inget index på `user_id` eller `guide_id` än. Sedan M6 listar profilsidan anv�
 - För: modellen följer hur data läses. `/api/tours` går från 201 frågor till 1, och punkterna försvinner ur listan. Relationerna stannar där de hör hemma.
 - Emot: två databaser att drifta och backa upp, och namn-ögonblicksbilden kan bli inaktuell.
 
+## Vad som hade fått oss att byta
+
+1. **Rapporter och joins.** Om vi behöver frågor över turer, användare och guider tillsammans (t.ex. kilometer per guide eller per användare), som är enkla i SQL men krångliga i Mongo, flyttar vi tillbaka turerna till Postgres med `jsonb` för loggpunkterna. Det omvända skriptet (Mongo → Postgres) är vägen tillbaka.
+2. **Turer som växer.** Om en tur närmar sig 16 MB-gränsen (ca 200 000 punkter) byter vi från ett dokument per tur till flera, med _bucket pattern_ (t.ex. 1 000 punkter per dokument).
+
 ## Konsekvenser
 
 - **Två databaser** att drifta, backa upp (`pg_dump` + `mongodump`) och övervaka.
