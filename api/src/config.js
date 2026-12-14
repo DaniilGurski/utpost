@@ -1,3 +1,13 @@
+// En image byggd av pipelinen har ett riktigt commit-id i GIT_SHA (annars "dev").
+// compose och CI-jobben bygger utan det, så där är värdet "dev" och de påverkas inte.
+// En byggd image ska aldrig köra med standardhemligheten längre ner i filen:
+// saknas JWT_SECRET startar API:et inte, i stället för att tyst använda ett värde
+// som står i repot.
+const gitSha = process.env.GIT_SHA ?? "dev";
+if (gitSha !== "dev" && !process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET saknas i en byggd image");
+}
+
 export const config = {
   databaseUrl:
     process.env.DATABASE_URL ??
