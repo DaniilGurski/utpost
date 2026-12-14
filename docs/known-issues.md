@@ -1,6 +1,6 @@
 # Kända brister
 
-Läget vid `M12`, tisdag 15/12. Ingen av bristerna nedan är kritisk: appen går att nå, inloggningen fungerar, ingen känd sårbarhet står öppen, och ingen data går förlorad utöver den medvetna omseedningen i staging (rad 5), som är ett val för staging och inte gäller produktion.
+Läget vid `M12`, tisdag 15/12. Ingen av bristerna nedan är kritisk: appen går att nå, inloggningen fungerar, ingen känd sårbarhet står öppen, och ingen data går förlorad utöver den medvetna omseedningen i staging (rad 4), som är ett val för staging och inte gäller produktion.
 
 | #   | Brist                                                                                              | Var den syns                                                                                              | Påverkan                                                                                              | Varför den inte stoppar `v1.0`                                                                                                                                                                                                                            | Issue                                                   |
 | --- | -------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
@@ -24,5 +24,5 @@ Läget vid `M12`, tisdag 15/12. Ingen av bristerna nedan är kritisk: appen går
 
 ## Vad vi hade gjort med två veckor till
 
-- **Inloggningen:** en refresh-token i en httpOnly-cookie, så att en omladdning inte loggar ut (rad 2). Samtidigt en rate limit och loggning av misslyckade inloggningar (rad 6 och 7), eftersom allt sitter i samma del av API:et.
-- **Databaserna:** managed databaser (Neon och MongoDB Atlas) i stället för sidecars, så att data överlever en kallstart (rad 5).
+- **Inloggningen:** en refresh-token i en httpOnly-cookie, så att en omladdning inte loggar ut (rad 1). Samtidigt en rate limit och loggning av misslyckade inloggningar (rad 5 och 6), eftersom allt sitter i samma del av API:et.
+- **Databaserna:** managed databaser (Neon och MongoDB Atlas) i stället för sidecars, så att data överlever en kallstart (rad 4).
