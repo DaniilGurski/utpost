@@ -4,11 +4,25 @@ Plattform för friluftsdestinationer. Redaktionella guider, användarnas egna tu
 
 ## Kom igång
 
-Kopiera först `.env.example` till `.env` och fyll i egna användarnamn och lösenord. `.env` committas aldrig.
+Du behöver:
+
+- **Docker** med Compose (`docker compose`)
+- **Node 22**, bara för sätt 2 nedan. Versionen står i `.nvmrc`, så `nvm use` eller `fnm use` väljer rätt. Det är samma version som i Dockerfilerna och i CI.
+- **`jq`**, bara för token-exemplet under [Skapa en testanvändare](#skapa-en-testanvändare)
+
+Kopiera först `.env.example` till `.env`. `.env` committas aldrig.
 
 ```bash
 cp .env.example .env
 ```
+
+Fyll sedan i egna värden för `POSTGRES_USER`/`POSTGRES_PASSWORD` och `MONGO_USER`/`MONGO_PASSWORD`. Det är lokala databaser, så du hittar på värdena själv. Skriv in samma användarnamn och lösenord i `DATABASE_URL` och `MONGO_URL` (byt ut `<user>:<pw>`). De två raderna används bara när koden körs lokalt (sätt 2). I Docker bygger compose egna adresser av `POSTGRES_*` och `MONGO_*`.
+
+Resten av `.env.example` kan stå kvar som det är lokalt. Du behöver inga nycklar från någon i teamet:
+
+- `JWT_SECRET` har ett dev-värde som bara gäller på din dator. Värdet i molnet är ett annat (se [Konfiguration och hemligheter](#konfiguration-och-hemligheter-m6)).
+- Contentful-variablerna (`CONTENTFUL_*`, `CMS_WEBHOOK_SECRET`) är tomma, och då är CMS:et avstängt: appen kör, utan notiser.
+- `IMAGE_FUNCTION_URL`/`IMAGE_FUNCTION_KEY` gäller bildfunktionen. Utan den kör appen, men bilduppladdning svarar 502. Se [Bildfunktionen lokalt](#bildfunktionen-lokalt).
 
 Det finns två sätt att köra Utpost. Båda använder samma compose-fil (`docker-compose.yml`).
 
@@ -18,8 +32,13 @@ Kräver bara Docker. Klienten, API:et, Postgres och MongoDB startar med ett komm
 
 ```bash
 docker compose up --build
-docker compose exec api npm run seed   # i en annan terminal, fyller databasen
+
+# i en annan terminal, när allt har startat:
+docker compose exec api node src/db/seed.js           # fyller Postgres med testdata
+docker compose exec api node src/db/migrate-logs.js   # kopierar turloggarna till MongoDB (Tour.logs i GraphQL)
 ```
+
+API-imagen har inget `npm` (det tas bort av säkerhetsskäl, se `api/Dockerfile`), därför körs skripten med `node` direkt.
 
 Kör alltid med `--build` efter ändringar i en Dockerfile eller i koden, annars körs en gammal image.
 
@@ -32,24 +51,44 @@ Client-imagen byggs i två steg (multi-stage): `node:22-alpine` bygger klienten 
 
 ### 2. Databaserna i Docker, koden lokalt
 
-Bra när du utvecklar och vill ha hot reload. Kräver Node lokalt (samma version som i Dockerfilerna, `node:22`).
+Bra när du utvecklar och vill ha hot reload. Kräver Node 22 (se ovan). Kontrollera att `DATABASE_URL` och `MONGO_URL` i `.env` har dina användarnamn och lösenord.
 
 ```bash
 docker compose up -d postgres mongo
 npm install
 
-# .env pekar på tjänstnamnen (postgres:5432, mongo:27017), som bara finns inne i Docker-nätverket.
-# Utanför Docker går vi via de publicerade portarna i stället:
-export DATABASE_URL="postgres://<user>:<lösenord>@localhost:5433/utpost"
-export MONGO_URL="mongodb://<user>:<lösenord>@localhost:27017/?authSource=admin"
-
-npm run seed
-npm run dev
+npm run seed           # fyller Postgres med testdata
+npm run migrate:logs   # kopierar turloggarna till MongoDB (Tour.logs i GraphQL)
+npm run dev            # API:et och klienten med hot reload
 ```
 
-Postgres är publicerad på 5433 (inte 5432) för att inte krocka med en lokalt installerad Postgres.
+Postgres är publicerad på 5433 (inte 5432) för att inte krocka med en lokalt installerad Postgres. MongoDB är publicerad på 27017. Har du en egen MongoDB igång på den porten, stoppa den först.
 
 I båda fallen ligger appen på http://localhost:3001 och API:et på http://localhost:4000.
+
+### Stoppa och börja om
+
+```bash
+docker compose down      # stoppar och tar bort containrarna, datan ligger kvar
+docker compose down -v   # tar även bort databasernas volymer: tomma databaser nästa gång
+```
+
+Postgres och MongoDB skapar användaren bara första gången, när volymen är tom. Har du bytt lösenord i `.env`, eller kört en äldre version av repot på samma dator, finns de gamla volymerna kvar (`utpost_utpost_pgdata`, `utpost_utpost_mongodata`) och inloggningen misslyckas. Kör då `docker compose down -v` och starta igen. Glöm inte seed efteråt.
+
+### Bildfunktionen lokalt
+
+Bildbearbetningen är en Azure Function i `functions/` (M7). Den behövs bara om du ska ladda upp bilder.
+
+1. Installera [Azure Functions Core Tools](https://learn.microsoft.com/azure/azure-functions/functions-run-local) (kommandot `func`).
+2. Starta den:
+
+```bash
+cd functions && npm install && cd ..
+cp functions/local.settings.example.json functions/local.settings.json   # om filen inte finns
+npm run dev:functions   # func start, på http://localhost:7071
+```
+
+Lokalt behövs ingen nyckel, så `IMAGE_FUNCTION_KEY` får vara tom. API:et i Docker når funktionen via `host.docker.internal`. Det fungerar inte på Linux: kör API:et med sätt 2 (`npm run dev:api`) i stället.
 
 ### Skapa en testanvändare
 
@@ -74,7 +113,21 @@ curl -X POST http://localhost:4000/graphql \
   -d '{"query": "{ __typename }"}'
 ```
 
-Använd en ny e-postadress varje gång, registreringen saknar felhantering för dubbletter. Om användaren redan finns: logga in med `POST /api/auth/login` (`email` + `password`).
+Finns e-postadressen redan svarar API:et `409`. Logga då in med `POST /api/auth/login` (`email` + `password`) i stället, så får du en ny token.
+
+### Det här var oklart på en färsk klon
+
+README:n testades av någon som inte skrev den: en färsk klon, bara README:n, inga frågor till teamet. Det här fastnade hen på. Allt är åtgärdat ovan.
+
+- `docker compose exec api npm run seed` misslyckades: API-imagen har inget `npm`.
+- `localhost:4000` svarade inte i sätt 1, eftersom API:ets port inte var publicerad i compose. Alla `curl`-exempel mot 4000 misslyckades.
+- En kommentar påstod att `.env` pekar på tjänstnamnen (`postgres:5432`), men den pekar på `localhost`. Det stod inte heller att `DATABASE_URL`/`MONGO_URL` behöver samma lösenord som `POSTGRES_*`/`MONGO_*`.
+- Gamla Docker-volymer från en tidigare klon återanvändes, så nya lösenord i `.env` gick inte att logga in med. Det stod inte hur man börjar om.
+- `npm run migrate:logs` saknades i stegen, så `Tour.logs` i GraphQL blev tom.
+- Node-versionen stod bara i text, det fanns ingen `.nvmrc`.
+- `jq` krävdes men stod inte bland förutsättningarna.
+- Det stod inte vilka variabler i `.env.example` som behövs lokalt, eller om man måste be någon om nycklar. Bildfunktionen lokalt beskrevs inte alls.
+- Texten sa att dubbletter vid registrering saknade felhantering, men API:et svarar redan `409`.
 
 ## Struktur
 
