@@ -2,9 +2,9 @@
 
 | Kursmål                  | Post i vecka | Var det syns i mitt arbete                                                                      | Siktar på VG |
 | ------------------------ | ------------ | ----------------------------------------------------------------------------------------------- | ------------ |
-| Fullstack 4              | V38          | PR #16, `README.md`, `.github/`                                                                 | -            |
-| Fullstack 5 · Cloud 3    | V39          | PR #32, `README.md` PR #34, `.github/workflows/ci.yml`                                          | -            |
-| Fullstack 3 · Cloud 5, 6 | V40          | PR #48, PR #68, `docs/testing.md` PR #74, `.github/workflows/ci.yml` PR #60                     | -            |
+| Fullstack 4              | V38          | PR #4, PR #24, PR #35, `README.md`, `.github/`, `docs/debt.md`                                  | -            |
+| Fullstack 5 · Cloud 3    | V39          | PR #34 `.github/workflows/ci.yml`, PR #36 `docs/pipeline.md`, PR #38                            | -            |
+| Fullstack 3 · Cloud 5, 6 | V40          | PR #48, PR #63, PR #68, PR #74 `docs/testing.md`, PR #60 `.github/workflows/ci.yml`             | -            |
 | Fullstack 1 · Cloud 4    | V41          | PR #83, PR #87 `docs/decisions/database.md`, PR #90 `README.md`, PR #92                         | -            |
 | Fullstack 2              | V42          | PR #97, PR #99, PR #111, PR #114 `docs/decisions/api-style.md`                                  | -            |
 | Fullstack 2 · Cloud 6    | V43          | PR #118, PR #119, PR #120, PR #122/#125, PR #124, PR #133, `README.md`                          | -            |
@@ -23,17 +23,17 @@
 
 Fullstack 4:
 
-- Skillnader mellan Vue och React
-- Hur det är att jobba med Vue på grundnivå
-- Branchstrategier: Git, GitFlow, Trunc Based
+- Vi kör trunk-based development med PR:er (`README.md`, #4): `main` är den enda långlivade branchen, och allt arbete går via korta feature-brancher. GitFlow med en `dev`-branch valdes bort, eftersom ett extra lager brancher bara ger fler konflikter i ett team på fyra
+- M0 (#4) satte arbetssättet innan någon kod fick mergas: PR- och issuemallar, CODEOWNERS och en skuldlista med 21 poster i `docs/debt.md`
+- Vue-klienten (#24) fick Vitest, ESLint och Prettier från start, och turvyerna `/tours` och `/tours/:id` portades i #35. Till skillnad från React ligger mall, logik och stil i samma `.vue`-fil, och reaktiviteten kommer från `ref` i stället för `useState`
 
 ### Var det syns i mitt arbete
 
-Fullstack 4: PR #14 (inte Vue kod, får inte merga kod i M0)
+Fullstack 4: PR #4 (mallar, CODEOWNERS, branchstrategi i `README.md`, `docs/debt.md`), PR #24 (Vue-klienten), PR #35 (turvyerna)
 
 ### Kvar att förstå
 
-Hur kan man tillämpa CODEOWNERS i det här projektet. Känns ganska onödigt just nu.
+CODEOWNERS kräver review av en ägare, men när alla fyra rör alla delar blir det samma sak som rulesetets krav på en review. När skulle det löna sig att dela upp ägarskapet per mapp?
 
 ### Siktar på VG
 
@@ -47,22 +47,23 @@ Nej.
 
 Fullstack 5:
 
-- State management med Pinia
+- Ingen global state behövdes än: varje vy hämtade sin egen data med `fetch`. Den första Pinia-storen kom i vecka 40 (#68), när inloggningen behövde delas mellan header, vyer och router
 
 Cloud 3:
 
-- Vad är CI or varför det finns
-- Skapa GitHub actions och Rulesets
-- Bygga en enkel pipeline
+- `ci.yml` (#34, inte av mig) kör två jobb på varje PR mot `main`: _Kvalitet_ (lint, `format:check`, test) och _Bygg_ med `needs: quality`, så inget byggs av kod som inte klarat kontrollerna. Jobben tog 13 s och 12 s, och `npm ci` stod för 5 s av dem (`docs/pipeline.md`)
+- Vitest failar när det inte finns några testfiler, så ett minimalt sanity-test behövdes innan pipelinen kunde bli grön (#34)
+- Rulesetet på `main` stoppar merge utan PR, review och gröna checks
 
 ### Var det syns i mitt arbete
 
-Fullstack 5: Har inte använd Pinia än.
-Cloud 3: `.github/workflows/ci.yml`, `docs/pipeline.md`
+Fullstack 5: inget i vecka 39, se vecka 40 (PR #68)
+
+Cloud 3: PR #34 (`.github/workflows/ci.yml`, inte av mig), PR #36 (`docs/pipeline.md`, inte av mig), PR #38 (indentering i `ci.yml`, skärmdumpar i PR-mallen)
 
 ### Kvar att förstå
 
-Använda Pinia i praktiken
+_Bygg_ väntar på _Kvalitet_ fast bygget bara tar 12 s. När pipelinen växer, är det bättre att köra jobben parallellt och låta rulesetet kräva båda?
 
 ### Siktar på VG
 
@@ -76,21 +77,24 @@ Nej.
 
 Fullstack 3:
 
-- Hur man skapar en Pinia store för en user session
-- Hur man skyddar routes med beforeEach med Vue Router
+- Typerna för `Guide`, `User`, `Tour` och `TourLog` ligger i ett eget workspace, `shared/` (#48), som både klient och API importerar. `/api/tours` skickar fler fält än en `Tour`, så de fick en egen typ, `TourEnriched` (#61), i stället för att `Tour` fick valfria fält
+- `request` i `client/src/api.ts` (#63) gör alla anrop, fångar felen och returnerar ett `Result`, så en vy måste hantera felet innan den kommer åt datan
+- Sessionsstoren `useSessionStore` (#68) håller användaren och sparar den i `localStorage`, så inloggningen överlever en omladdning. En global `beforeEach` skickar utloggade till `/login`, och inloggade kan inte öppna `/login`. Token flyttades senare till minnet (vecka 46, #182)
 
-Cloud 5-6:
+Cloud 5, 6:
 
-- Hur man förbättrar en pipeline med en typecheck script.
+- `npm run typecheck` (#60, inte av mig) kör `tsc` i pipelinen, så ett typfel gör PR:en röd
+- Teststrategin (`docs/testing.md`, #74): ren logik testas som enhetstester och vyer som komponenttester med mockad `fetch`. Varje buggfix ur `docs/debt.md` får ett regressionstest. Ett av testerna för `elevationGain` (#69, inte av mig) var rött mot den gamla funktionen: `[100, null, 150]` gav 0, eftersom `null` blockerade jämförelsen. Efter fixen blir det 50
 
 ### Var det syns i mitt arbete
 
-Fullstack 3: PR #68 (Pinia store, route guards), PR #48 (`shared/`)
-Cloud 5, 6: `docs/testing.md` (PR #74), typecheck-steget i `.github/workflows/ci.yml` (PR #60, inte av mig)
+Fullstack 3: PR #48 (`shared/`), PR #61 (`TourEnriched`), PR #63 (`client/src/api.ts`), PR #68 (Pinia-store, route guards)
+
+Cloud 5, 6: PR #74 (`docs/testing.md`), PR #71/#72 (komponenttester för vyerna), typecheck-steget i `.github/workflows/ci.yml` (PR #60, inte av mig)
 
 ### Kvar att förstå
 
-Fortfarande behöver bättre förstå hur man gör TDD i praktiken, hur man skriver komponenttester
+Komponenttesterna mockar `fetch`, så de märker inte om API:et ändrar formen på svaret. Hur fångar vi det, med integrationstester mot API:et eller med typer som delas hela vägen?
 
 ### Siktar på VG
 
@@ -104,25 +108,26 @@ Nej.
 
 Fullstack 1:
 
-- Fördelar och nackdelar med MongoDB jämfört med Postgres
-- Inbäddade och refererade dokumentmodeller
-- Gränsen på 16 MB per dokument, och bucket-mönstret för att hantera stora dokument
-- Hur man kopplar Mongo till en Express-server
+- Turer, loggpunkter och foton flyttas till MongoDB som ett dokument per tur, medan `users` och `guides` stannar i Postgres (`docs/decisions/database.md`, #87). Gränsen går mellan det som skrivs en gång och alltid läses ihop, och det som många pekar på. `GET /api/tours` gjorde 201 databasfrågor (1 + 50 turer × 4) och svarade med ca 285 kB
+- Loggpunkter och foton bäddas in, eftersom de alltid läses med turen och aldrig delas. Användare och guide refereras med id plus en liten ögonblicksbild av namnet, men aldrig `password_hash` eller `body_html`
+- En tur med 39 punkter är ca 3,5 kB, och 16 MB-gränsen nås först vid ca 200 000 punkter. Blir en tur ändå för stor delas punkterna upp med bucket-mönstret (t.ex. 1 000 punkter per dokument), men det byggs inte nu
+- `mongo:smoke` (#83) läser en tur från Postgres, gör om den till ett dokument och läser tillbaka den från Mongo. `/api/health` visar status för båda databaserna
 
 Cloud 4:
 
-- Compose-tjänster, healthchecks och `depends_on` med `service_healthy`
-- Tjänstnamn i Docker-nätverket (`postgres:5432`) jämfört med localhost från värden (`localhost:5433`)
-- Namngivna volymer
+- Compose (#88, inte av mig) startar Postgres, Mongo, API och klient. API:et har `depends_on` med `condition: service_healthy`, så det startar inte förrän databasernas healthchecks är gröna
+- Inne i Docker-nätverket når API:et databasen på tjänstnamnet (`postgres:5432`), medan värden når den på `localhost:5433` (5433 för att inte krocka med en lokal Postgres). Compose läste först `DATABASE_URL` från `.env`, som pekar på localhost, så jag skrev in tjänstnamnen i compose (#92)
+- Datan ligger i namngivna volymer (`utpost_pgdata`, `utpost_mongodata`), så den finns kvar efter `docker compose down`
 
 ### Var det syns i mitt arbete
 
 Fullstack 1: PR #83 (`api/src/db/mongo.js`, health check, `mongo:smoke`), PR #87 (`docs/decisions/database.md`)
-Cloud 4: PR #83 (Mongo-tjänsten i compose), PR #90 (`README.md`), PR #92 (databasadresser i compose)
+
+Cloud 4: PR #83 (Mongo-tjänsten i compose), PR #90 (Docker-avsnittet i `README.md`), PR #92 (databasadresser i compose)
 
 ### Kvar att förstå
 
-Hur Docker-nätverk fungerar mer i detalj.
+Alla fyra tjänster ligger i samma compose-nätverk. Om API:et och databaserna hamnar på olika maskiner i molnet, vad ersätter tjänstnamnen och healthchecken i `depends_on`?
 
 ### Siktar på VG
 
