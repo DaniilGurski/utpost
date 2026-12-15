@@ -9,14 +9,14 @@ Reserven är skärmdumpar i [`docs/demo/`](demo/), en per rad. Samma filer ligge
 
 | Minut | Vad som visas | Vem | Reserv om molnet inte svarar |
 |---|---|---|---|
-| 0–2 | Utpost före och efter: TD-09 i [`docs/debt.md`](debt.md). `/tour/abc` kraschade sidan på `tour.logs.reduce`, i dag visar den ett felmeddelande | … | [`demo/1-td09.png`](demo/1-td09.png) |
-| 2–4 | Arkitekturen: skissen i [README](../README.md#arkitektur) | … | Samma bild, ligger i repot |
-| 4–5 | Moment a: guidelistan, sedan en guide med gångtid ([`docs/gangtid.md`](gangtid.md)) | … | [`demo/3-guide.png`](demo/3-guide.png) |
-| 5–6 | Moment b: en tur med loggar (GraphQL med DataLoader, loggarna i MongoDB) | … | [`demo/4-tur.png`](demo/4-tur.png) |
-| 6–7 | Moment c: logga in med det seedade kontot och skapa en tur live | … | [`demo/5-skapa-tur.png`](demo/5-skapa-tur.png) |
-| 7–8 | Moment e: profilen visar turen vi just skapade | … | [`demo/6-profil.png`](demo/6-profil.png) |
-| 8–10 | Ett beslut försvarat: hosting ([`docs/decisions/hosting.md`](decisions/hosting.md)). Valet, alternativet, priset | … | Beslutsdokumentet på GitHub |
-| 10–12 | En känd brist vi släpper `v1.0` med: en omladdning loggar ut (rad 2 i [`docs/known-issues.md`](known-issues.md)), och varför den inte är kritisk | … | [`docs/known-issues.md`](known-issues.md) |
+| 0–2 | Utpost före och efter: TD-09 i [`docs/debt.md`](debt.md). `/tour/abc` kraschade sidan på `tour.logs.reduce`, i dag visar den ett felmeddelande | Daniil | [`demo/1-td09.png`](demo/1-td09.png) |
+| 2–4 | Arkitekturen: skissen i [README](../README.md#arkitektur) | Douglas | Samma bild, ligger i repot |
+| 4–5 | Moment a: guidelistan, sedan en guide med gångtid ([`docs/gangtid.md`](gangtid.md)) | Douglas | [`demo/3-guide.png`](demo/3-guide.png) |
+| 5–6 | Moment b: en tur med loggar (GraphQL med DataLoader, loggarna i MongoDB) | Cristian | [`demo/4-tur.png`](demo/4-tur.png) |
+| 6–7 | Moment c: logga in med det seedade kontot och skapa en tur live | Cristian | [`demo/5-skapa-tur.png`](demo/5-skapa-tur.png) |
+| 7–8 | Moment e: profilen visar turen vi just skapade | Cristian | [`demo/6-profil.png`](demo/6-profil.png) |
+| 8–10 | Ett beslut försvarat: hosting ([`docs/decisions/hosting.md`](decisions/hosting.md)). Valet, alternativet, priset | Garen | Beslutsdokumentet på GitHub |
+| 10–12 | En känd brist vi släpper `v1.0` med: en omladdning loggar ut (rad 2 i [`docs/known-issues.md`](known-issues.md)), och varför den inte är kritisk | Daniil | [`docs/known-issues.md`](known-issues.md) |
 
 Allt körs från en dator. Den som har raden tar musen. En andra dator står bredvid med samma flikar och skärmdumparna.
 
