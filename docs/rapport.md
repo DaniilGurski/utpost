@@ -25,7 +25,7 @@ Skuldtabellen ur [`docs/debt.md`](debt.md), med status i dag och var det syns. H
 
 Skissen finns i [README: Arkitektur](../README.md#arkitektur).
 
-Utpost är en Vue-klient och ett Express-API som kör i samma Azure Container App. En förfrågan går från webbläsaren till klientens nginx, som skickar `/api` och `/graphql` vidare till API:et. Listor och sidor hämtas via GraphQL, medan inloggning och bilduppladdning är REST. Användare, guider och turer ligger i Postgres, turernas loggpunkter i MongoDB och guidernas text i Contentful. Bilderna behandlas i en separat Azure-funktion. Pipelinen testar och granskar varje PR, och en merge till `main` deployar till staging ([`docs/pipeline.md`](pipeline.md)).
+Utpost består av en klient (med nginx som webbserver som serverar en Vue-app), ett API (Express med REST för inloggning och bilduppladdning och GraphQL för att läsa och skriva datan), två databaser (PostgreSQL för användare, guider och turer och MongoDB för turloggar för mätpunkterna), ett CMS (Contentful) och en funktion i Azure för bildarbete. Webbläsaren pratar bara med klienten som skickar /api och /graphql vidare till api i i samma Container App. API:et läser och skriver i databaserna (med omseedat innehåll för varje kallstart), hämtar texter och loggar från Contentful och anropar Azure Functions när en bild ska laddas upp. API:et sparar Contentfuls svar i 60 sekunder för att spara anrop och en webhook tömmer den när redaktören publicerar. GitHub Actions kör en pipeline på varje push som kör kontroller för kvalitet, säkerhet, prestanda och integrationstester och bygger. Vid merge till main branch bygger den images som läggs i ghcr.io och byter image i Container Appen.
 
 ## 3 Tre beslut vi står för
 
