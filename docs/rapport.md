@@ -85,7 +85,11 @@ Var och en skriver sitt eget stycke.
 
 ### Douglas (dogge84hotmailcom)
 
-...
+- [#34](https://github.com/DaniilGurski/utpost/pull/34): Skapade GitHub Actions-workflowen som kör lint, format, test och build på varje PR mot main, så att fel upptäcks före merge.
+- [#49](https://github.com/DaniilGurski/utpost/pull/49): Införde TypeScript i klienten (vue-tsc) och porterade Guides View, Guides Card och guides-routen i API:et, samt lade till generiska API-hjälpare i klienten.
+- [#69](https://github.com/DaniilGurski/utpost/pull/69): Skrev enhetstester för höjdmeterfunktionen, och ett av dem avslöjade en bugg där mätpunkter utan höjd (null) gav 0, som jag rättade.
+- [#86](https://github.com/DaniilGurski/utpost/pull/86): Skapade client/Dockerfile, som bygger klienten från repots rot och körde den som en container. Senare ersattes vite preview av nginx.
+- [#98](https://github.com/DaniilGurski/utpost/pull/98): Skrev GraphQL-schemat för Utpost (api/src/graphql/schema.js), designat utifrån vad ToursView behöver, för att den vyn hade mest att vinna på att byta från REST till GraphQL.
 
 ### Garen (garenmarkarian05gmailcom)
 
