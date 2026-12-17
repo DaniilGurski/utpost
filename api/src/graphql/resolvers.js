@@ -8,6 +8,7 @@ import {
 import { listGuides, getGuideBySlug } from "../data/guides.js";
 import { GraphQLError } from "graphql/error";
 import { excerpt } from "./excerpt.js";
+import { idParam } from "../lib/schemas.js";
 
 const MAX_TOURS = 200;
 
@@ -29,7 +30,11 @@ export const resolvers = {
     guides: () => listGuides(),
     guide: (_, { slug }) => getGuideBySlug(slug),
     tours: (_, { limit }) => listTours(Math.max(0, Math.min(limit, MAX_TOURS))),
-    tour: (_, { id }) => getTour(id),
+    // Ett id som inte kan finnas i tabellen är en tur som inte finns, inte ett serverfel.
+    tour: (_, { id }) => {
+      const parsed = idParam.safeParse(id);
+      return parsed.success ? getTour(parsed.data) : null;
+    },
     // M9: notiserna kommer ur CMS:et (cms/contentful.js), inte ur databasen. Utkast får bara
     // redaktionen se: rollen kontrolleras HÄR, på servern, som också håller preview-nyckeln.
     notices: (_, { preview }, { user, cms }) => {

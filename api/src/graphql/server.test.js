@@ -137,6 +137,20 @@ describe("GraphQL API against a real database", () => {
     expect(extensions.queryCount).toBe(2); // en i Postgres (turen), en i Mongo (dokumentet)
   });
 
+  // Ett id som inte kan vara ett tur-id (inte ett heltal, eller för stort för kolumnen) är en
+  // tur som inte finns: null, inte ett databasfel som klienten visar som "Unexpected error".
+  it.each(["abc", "99999999999", "0"])(
+    "tour(id: %s) returns null without errors",
+    async (id) => {
+      const { data, errors } = await graphql(
+        "query Tur($id: ID!) { tour(id: $id) { title } }",
+        { variables: { id } },
+      );
+      expect(errors).toBeUndefined();
+      expect(data.tour).toBeNull();
+    },
+  );
+
   // M9: notiserna kommer ur CMS:et. I testerna är CMS:et avstängt (inga nycklar i pipelinen),
   // så listan är tom – men frågan ska fungera, och rollkontrollen ska gälla ändå.
   it("notices: fungerar utan CMS, och utkast kräver rollen editor", async () => {

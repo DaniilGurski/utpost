@@ -40,7 +40,8 @@ export const searchSchema = z.object({
 });
 
 // Id i adressen: /api/tours/:id ska vara ett positivt heltal, inte "1 or 1=1".
-export const idParam = z.coerce.number().int().positive();
+// Taket är det största värdet en serial-kolumn rymmer; större tal får Postgres att kasta.
+export const idParam = z.coerce.number().int().positive().max(2_147_483_647);
 
 
 // M8 (#178): Validerar data när en redaktör uppdaterar en guide.
