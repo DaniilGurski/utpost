@@ -53,7 +53,7 @@ Hela listan står i [`docs/known-issues.md`](known-issues.md). Ingen brist är k
 - En uppladdad bild visas aldrig, bara en grå platshållare (TD-15).
 - Redaktören kan inte skapa nya guider i Contentful, bara ändra text.
 
-<Vad ni vet nu som ni inte visste när ni valde, och vad ni hade gjort i stället.>
+Två saker vet vi nu som vi inte visste när vi valde. Vi lade token bara i minnet så att skript på sidan inte kommer åt den. Då visste vi inte hur ofta en omladdning skulle logga ut någon. I dag hade vi lagt en refresh-token i en httpOnly-cookie från början: man är kvar inloggad efter en omladdning, och skript kommer ändå inte åt den. Det andra är staging utan volym för databaserna. Den var enklast att sätta upp, men all data försvinner vid kallstart, och första anropet tar ca 30 s. I dag hade vi gett Postgres och MongoDB en volym redan i staging, eller gått direkt till Neon och Atlas som i planen för produktion.
 
 ## 5 Kursmålen i repot
 
